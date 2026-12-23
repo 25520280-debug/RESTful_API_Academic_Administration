@@ -111,3 +111,17 @@ def admin_account_exists(db: Session) -> bool:
         text("SELECT 1 FROM TAIKHOAN WHERE VAITRO = :role"),
         {"role": "Admin"}
     ).scalar() is not None
+
+
+def count_active_admin_accounts(db: Session) -> int:
+    """Đếm số tài khoản Admin đang hoạt động."""
+    return db.execute(
+        text(
+            """
+            SELECT COUNT(*)
+            FROM TAIKHOAN
+            WHERE VAITRO = :role AND TRANGTHAI = :is_active
+            """
+        ),
+        {"role": "Admin", "is_active": True}
+    ).scalar()

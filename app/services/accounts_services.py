@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import (
     InvalidInputError,
     DuplicateResourceError,
+    ResourceConflictError,
     ResourceNotFoundError
 )
 
@@ -11,7 +12,8 @@ from app.repositories.accounts_repositories import (
     create_account,
     count_accounts,
     get_accounts,
-    update_account_status
+    update_account_status,
+    count_active_admin_accounts
 )
 
 from app.schemas.accounts_schema import (
@@ -97,8 +99,17 @@ def _set_account_status(
         is_active: bool
 ) -> None:
     """Cập nhật trạng thái tài khoản và commit trong transaction hiện tại."""
-    if get_account_by_username(db, username) is None:
+    account = get_account_by_username(db, username)
+    if account is None:
         raise ResourceNotFoundError("Account not found !")
+
+    if (
+        not is_active
+        and account.has_role("Admin")
+        and account.is_active()
+        and count_active_admin_accounts(db) <= 1
+    ):
+        raise ResourceConflictError("Cannot deactivate the last active Admin account !")
 
     try:
         affected_rows = update_account_status(db, username, is_active)

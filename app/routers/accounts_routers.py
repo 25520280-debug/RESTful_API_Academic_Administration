@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import require_permission
-from app.core.exceptions import ResourceNotFoundError
+from app.core.exceptions import ResourceConflictError, ResourceNotFoundError
 from app.core.roles import Permission
 from app.database import get_db
 from app.routers.general_routers import http_exception_for_error
@@ -61,6 +61,8 @@ def deactivate_account_endpoint(
     """Endpoint vô hiệu hóa tài khoản, chỉ dành cho Admin."""
     try:
         deactivate_account(db, username)
+    except ResourceConflictError as error:
+        raise http_exception_for_error(error) from error
     except ResourceNotFoundError as error:
         raise http_exception_for_error(error) from error
     return {"message": "Account deactivated successfully !"}

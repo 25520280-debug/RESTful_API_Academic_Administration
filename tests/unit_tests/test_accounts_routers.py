@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.core.dependencies import AuthenticatedAccount, get_current_account, get_db
+from app.core.exceptions import ResourceConflictError
 from app.core.roles import AdminRole, GiaoVuRole
 from app.models.accounts import TaiKhoan
 from app.routers import accounts_routers
@@ -91,3 +92,26 @@ def test_admin_can_list_accounts_without_password_field(account_client, monkeypa
         }
     ]
     assert "MATKHAU" not in response.json()["accounts"][0]
+
+
+def test_last_active_admin_deactivation_returns_409(account_client, monkeypatch):
+    admin_account = TaiKhoan(
+        TENDANGNHAP="admin",
+        MATKHAU="private-hash",
+        VAITRO="Admin",
+        TRANGTHAI=True
+    )
+    account_client.app.dependency_overrides[get_current_account] = lambda: (
+        AuthenticatedAccount(account=admin_account, role=AdminRole())
+    )
+    deactivate = Mock(
+        side_effect=ResourceConflictError(
+            "Cannot deactivate the last active Admin account !"
+        )
+    )
+    monkeypatch.setattr(accounts_routers, "deactivate_account", deactivate)
+
+    response = account_client.patch("/accounts/admin/deactivate")
+
+    assert response.status_code == 409
+    deactivate.assert_called_once()
