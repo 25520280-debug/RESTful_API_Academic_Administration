@@ -1,0 +1,150 @@
+LIVE API INTEGRATION TEST REPORT
+Thời điểm: 2026-12-23T20:35:43+07:00
+API: http://127.0.0.1:8000
+Database đã xác minh: QuanLyGiaoVu_Test
+Mật khẩu/token: không ghi vào báo cáo hoặc collection.
+Tổng hợp: PASS 141; FAIL 0; CHƯA GỌI 0.
+
+| Trạng thái | Operation | Phương thức | Endpoint | Vai trò | Mong đợi | Thực tế | Ghi chú |
+|---|---|---|---|---|---|---|---|
+| PASS | login_auth_login_post | POST | /auth/login | Admin | 200 | 200 | Admin login. |
+| PASS | get_students_students__get | GET | /students/ | chưa xác thực | 401 | 401 |  |
+| PASS | login_auth_login_post | POST | /auth/login | public | 400 | 400 | Invalid credentials should map to 400. |
+| PASS | get_students_students__get | GET | /students/ | Admin | 200 | 200 | Catalog read for request fixtures. |
+| PASS | get_classes_classes__get | GET | /classes/ | Admin | 200 | 200 | Catalog read for request fixtures. |
+| PASS | get_departments_departments__get | GET | /departments/ | Admin | 200 | 200 | Catalog read for request fixtures. |
+| PASS | get_teachers_teachers__get | GET | /teachers/ | Admin | 200 | 200 | Catalog read for request fixtures. |
+| PASS | get_subjects_subjects__get | GET | /subjects/ | Admin | 200 | 200 | Catalog read for request fixtures. |
+| PASS | get_prerequisites_prerequisites__get | GET | /prerequisites/ | Admin | 200 | 200 | Catalog read for request fixtures. |
+| PASS | get_assignments_teaching_assignments__get | GET | /teaching-assignments/ | Admin | 200 | 200 | Catalog read for request fixtures. |
+| PASS | get_exam_results_exam_results__get | GET | /exam-results/ | Admin | 200 | 200 | Catalog read for request fixtures. |
+| PASS | register_auth_register_post | POST | /auth/register | public | 201 | 201 | Generated GiaoVu account; password remains in memory. |
+| PASS | register_auth_register_post | POST | /auth/register | public | 409 | 409 | Duplicate username maps to HTTP 409. |
+| PASS | login_auth_login_post | POST | /auth/login | GiaoVu chưa kích hoạt | 400 | 400 | Inactive account must not log in. |
+| PASS | activate_account_endpoint_accounts__username__activate_patch | PATCH | /accounts/it_gv_300b830880ef/activate | Admin | 200 | 200 |  |
+| PASS | login_auth_login_post | POST | /auth/login | GiaoVu | 200 | 200 | Login after Admin activation. |
+| PASS | get_students_students__get | GET | /students/ | Admin | 200 | 200 |  |
+| PASS | get_students_students__get | GET | /students/ | GiaoVu | 200 | 200 |  |
+| PASS | search_students_students_search_get | GET | /students/search | Admin | 200 | 200 |  |
+| PASS | search_students_students_search_get | GET | /students/search | GiaoVu | 200 | 200 |  |
+| PASS | get_student_students__student_id__get | GET | /students/K1101 | Admin | 200 | 200 |  |
+| PASS | get_student_students__student_id__get | GET | /students/K1101 | GiaoVu | 200 | 200 |  |
+| PASS | get_classes_classes__get | GET | /classes/ | Admin | 200 | 200 |  |
+| PASS | get_classes_classes__get | GET | /classes/ | GiaoVu | 200 | 200 |  |
+| PASS | search_classes_endpoint_classes_search_get | GET | /classes/search | Admin | 200 | 200 |  |
+| PASS | search_classes_endpoint_classes_search_get | GET | /classes/search | GiaoVu | 200 | 200 |  |
+| PASS | get_class_classes__class_id__get | GET | /classes/K11 | Admin | 200 | 200 |  |
+| PASS | get_class_classes__class_id__get | GET | /classes/K11 | GiaoVu | 200 | 200 |  |
+| PASS | get_departments_departments__get | GET | /departments/ | Admin | 200 | 200 |  |
+| PASS | get_departments_departments__get | GET | /departments/ | GiaoVu | 200 | 200 |  |
+| PASS | search_departments_endpoint_departments_search_get | GET | /departments/search | Admin | 200 | 200 |  |
+| PASS | search_departments_endpoint_departments_search_get | GET | /departments/search | GiaoVu | 200 | 200 |  |
+| PASS | get_department_departments__department_id__get | GET | /departments/CNPM | Admin | 200 | 200 |  |
+| PASS | get_department_departments__department_id__get | GET | /departments/CNPM | GiaoVu | 200 | 200 |  |
+| PASS | get_teachers_teachers__get | GET | /teachers/ | Admin | 200 | 200 |  |
+| PASS | get_teachers_teachers__get | GET | /teachers/ | GiaoVu | 200 | 200 |  |
+| PASS | search_teachers_endpoint_teachers_search_get | GET | /teachers/search | Admin | 200 | 200 |  |
+| PASS | search_teachers_endpoint_teachers_search_get | GET | /teachers/search | GiaoVu | 200 | 200 |  |
+| PASS | get_teacher_teachers__teacher_id__get | GET | /teachers/GV01 | Admin | 200 | 200 |  |
+| PASS | get_teacher_teachers__teacher_id__get | GET | /teachers/GV01 | GiaoVu | 200 | 200 |  |
+| PASS | get_subjects_subjects__get | GET | /subjects/ | Admin | 200 | 200 |  |
+| PASS | get_subjects_subjects__get | GET | /subjects/ | GiaoVu | 200 | 200 |  |
+| PASS | search_subjects_endpoint_subjects_search_get | GET | /subjects/search | Admin | 200 | 200 |  |
+| PASS | search_subjects_endpoint_subjects_search_get | GET | /subjects/search | GiaoVu | 200 | 200 |  |
+| PASS | get_subject_subjects__subject_id__get | GET | /subjects/CSDL | Admin | 200 | 200 |  |
+| PASS | get_subject_subjects__subject_id__get | GET | /subjects/CSDL | GiaoVu | 200 | 200 |  |
+| PASS | get_prerequisites_prerequisites__get | GET | /prerequisites/ | Admin | 200 | 200 |  |
+| PASS | get_prerequisites_prerequisites__get | GET | /prerequisites/ | GiaoVu | 200 | 200 |  |
+| PASS | search_prerequisites_prerequisites_search_get | GET | /prerequisites/search | Admin | 200 | 200 |  |
+| PASS | search_prerequisites_prerequisites_search_get | GET | /prerequisites/search | GiaoVu | 200 | 200 |  |
+| PASS | get_subject_prerequisites_prerequisites__subject_id__get | GET | /prerequisites/CSDL | Admin | 200 | 200 |  |
+| PASS | get_subject_prerequisites_prerequisites__subject_id__get | GET | /prerequisites/CSDL | GiaoVu | 200 | 200 |  |
+| PASS | get_assignments_teaching_assignments__get | GET | /teaching-assignments/ | Admin | 200 | 200 |  |
+| PASS | get_assignments_teaching_assignments__get | GET | /teaching-assignments/ | GiaoVu | 200 | 200 |  |
+| PASS | search_assignments_teaching_assignments_search_get | GET | /teaching-assignments/search | Admin | 200 | 200 |  |
+| PASS | search_assignments_teaching_assignments_search_get | GET | /teaching-assignments/search | GiaoVu | 200 | 200 |  |
+| PASS | get_assignment_teaching_assignments__class_id___subject_id__get | GET | /teaching-assignments/K11/CTRR | Admin | 200 | 200 |  |
+| PASS | get_assignment_teaching_assignments__class_id___subject_id__get | GET | /teaching-assignments/K11/CTRR | GiaoVu | 200 | 200 |  |
+| PASS | overview_statistics_overview_get | GET | /statistics/overview | Admin | 200 | 200 |  |
+| PASS | overview_statistics_overview_get | GET | /statistics/overview | GiaoVu | 200 | 200 |  |
+| PASS | students_by_class_statistics_students_by_class_get | GET | /statistics/students-by-class | Admin | 200 | 200 |  |
+| PASS | students_by_class_statistics_students_by_class_get | GET | /statistics/students-by-class | GiaoVu | 200 | 200 |  |
+| PASS | exam_result_statistics_statistics_exam_results_get | GET | /statistics/exam-results | Admin | 200 | 200 |  |
+| PASS | exam_result_statistics_statistics_exam_results_get | GET | /statistics/exam-results | GiaoVu | 200 | 200 |  |
+| PASS | average_scores_statistics_average_scores_get | GET | /statistics/average-scores | Admin | 200 | 200 |  |
+| PASS | average_scores_statistics_average_scores_get | GET | /statistics/average-scores | GiaoVu | 200 | 200 |  |
+| PASS | get_exam_results_exam_results__get | GET | /exam-results/ | Admin | 200 | 200 |  |
+| PASS | get_exam_results_exam_results__get | GET | /exam-results/ | GiaoVu | 200 | 200 |  |
+| PASS | search_exam_results_exam_results_search_get | GET | /exam-results/search | Admin | 200 | 200 |  |
+| PASS | search_exam_results_exam_results_search_get | GET | /exam-results/search | GiaoVu | 200 | 200 |  |
+| PASS | get_exam_result_exam_results__student_id___subject_id___attempt__get | GET | /exam-results/K1101/CSDL/1 | Admin | 200 | 200 |  |
+| PASS | get_exam_result_exam_results__student_id___subject_id___attempt__get | GET | /exam-results/K1101/CSDL/1 | GiaoVu | 200 | 200 |  |
+| PASS | get_accounts_endpoint_accounts__get | GET | /accounts/ | Admin | 200 | 200 |  |
+| PASS | get_accounts_endpoint_accounts__get | GET | /accounts/ | GiaoVu | 403 | 403 |  |
+| PASS | activate_account_endpoint_accounts__username__activate_patch | PATCH | /accounts/missing_74ebe8846694b804/activate | Admin | 404 | 404 | Missing account; check role guard and 404 mapping. |
+| PASS | activate_account_endpoint_accounts__username__activate_patch | PATCH | /accounts/missing_74ebe8846694b804/activate | GiaoVu | 403 | 403 | Missing account; check role guard and 404 mapping. |
+| PASS | deactivate_account_endpoint_accounts__username__deactivate_patch | PATCH | /accounts/missing_475c490773d50c7f/deactivate | Admin | 404 | 404 | Missing account; check role guard and 404 mapping. |
+| PASS | deactivate_account_endpoint_accounts__username__deactivate_patch | PATCH | /accounts/missing_475c490773d50c7f/deactivate | GiaoVu | 403 | 403 | Missing account; check role guard and 404 mapping. |
+| PASS | post_student_students__post | POST | /students/ | Admin | 409 | 409 | Duplicate existing student. |
+| PASS | post_student_students__post | POST | /students/ | GiaoVu | 409 | 409 | Duplicate existing student. |
+| PASS | put_student_students__put | PUT | /students/ | Admin | 404 | 404 | Missing student update. |
+| PASS | put_student_students__put | PUT | /students/ | GiaoVu | 404 | 404 | Missing student update. |
+| PASS | delete_student_by_id_students__student_id__delete | DELETE | /students/T31UG | Admin | 404 | 404 | Missing student delete. |
+| PASS | delete_student_by_id_students__student_id__delete | DELETE | /students/T31UG | GiaoVu | 403 | 403 | Missing student delete. |
+| PASS | post_class_classes__post | POST | /classes/ | Admin | 409 | 409 | Duplicate existing class. |
+| PASS | post_class_classes__post | POST | /classes/ | GiaoVu | 409 | 409 | Duplicate existing class. |
+| PASS | put_class_classes__put | PUT | /classes/ | Admin | 404 | 404 | Missing class update. |
+| PASS | put_class_classes__put | PUT | /classes/ | GiaoVu | 404 | 404 | Missing class update. |
+| PASS | delete_class_endpoint_classes__class_id__delete | DELETE | /classes/TF3 | Admin | 404 | 404 | Missing class delete. |
+| PASS | delete_class_endpoint_classes__class_id__delete | DELETE | /classes/TF3 | GiaoVu | 403 | 403 | Missing class delete. |
+| PASS | post_department_departments__post | POST | /departments/ | Admin | 409 | 409 | Duplicate existing department. |
+| PASS | post_department_departments__post | POST | /departments/ | GiaoVu | 409 | 409 | Duplicate existing department. |
+| PASS | put_department_departments__put | PUT | /departments/ | Admin | 404 | 404 | Missing department update. |
+| PASS | put_department_departments__put | PUT | /departments/ | GiaoVu | 404 | 404 | Missing department update. |
+| PASS | delete_department_endpoint_departments__department_id__delete | DELETE | /departments/KT3O | Admin | 404 | 404 | Missing department delete. |
+| PASS | delete_department_endpoint_departments__department_id__delete | DELETE | /departments/KT3O | GiaoVu | 403 | 403 | Missing department delete. |
+| PASS | post_teacher_teachers__post | POST | /teachers/ | Admin | 409 | 409 | Duplicate existing teacher. |
+| PASS | post_teacher_teachers__post | POST | /teachers/ | GiaoVu | 409 | 409 | Duplicate existing teacher. |
+| PASS | put_teacher_teachers__put | PUT | /teachers/ | Admin | 404 | 404 | Missing teacher update. |
+| PASS | put_teacher_teachers__put | PUT | /teachers/ | GiaoVu | 404 | 404 | Missing teacher update. |
+| PASS | delete_teacher_endpoint_teachers__teacher_id__delete | DELETE | /teachers/MDUD | Admin | 404 | 404 | Missing teacher delete. |
+| PASS | delete_teacher_endpoint_teachers__teacher_id__delete | DELETE | /teachers/MDUD | GiaoVu | 403 | 403 | Missing teacher delete. |
+| PASS | post_subject_subjects__post | POST | /subjects/ | Admin | 409 | 409 | Duplicate existing subject. |
+| PASS | post_subject_subjects__post | POST | /subjects/ | GiaoVu | 409 | 409 | Duplicate existing subject. |
+| PASS | put_subject_subjects__put | PUT | /subjects/ | Admin | 404 | 404 | Missing subject update. |
+| PASS | put_subject_subjects__put | PUT | /subjects/ | GiaoVu | 404 | 404 | Missing subject update. |
+| PASS | delete_subject_endpoint_subjects__subject_id__delete | DELETE | /subjects/N8F9BDFPTN | Admin | 404 | 404 | Missing subject delete. |
+| PASS | delete_subject_endpoint_subjects__subject_id__delete | DELETE | /subjects/N8F9BDFPTN | GiaoVu | 403 | 403 | Missing subject delete. |
+| PASS | post_prerequisite_prerequisites__post | POST | /prerequisites/ | Admin | 409 | 409 | Duplicate existing prerequisite relation. |
+| PASS | post_prerequisite_prerequisites__post | POST | /prerequisites/ | GiaoVu | 409 | 409 | Duplicate existing prerequisite relation. |
+| PASS | put_prerequisite_prerequisites__put | PUT | /prerequisites/ | Admin | 404 | 404 | Missing old prerequisite relation. |
+| PASS | put_prerequisite_prerequisites__put | PUT | /prerequisites/ | GiaoVu | 404 | 404 | Missing old prerequisite relation. |
+| PASS | delete_prerequisite_endpoint_prerequisites__delete | DELETE | /prerequisites/ | Admin | 404 | 404 | Missing prerequisite relation. |
+| PASS | delete_prerequisite_endpoint_prerequisites__delete | DELETE | /prerequisites/ | GiaoVu | 403 | 403 | Missing prerequisite relation. |
+| PASS | post_assignment_teaching_assignments__post | POST | /teaching-assignments/ | Admin | 409 | 409 | Duplicate existing assignment. |
+| PASS | post_assignment_teaching_assignments__post | POST | /teaching-assignments/ | GiaoVu | 409 | 409 | Duplicate existing assignment. |
+| PASS | put_assignment_teaching_assignments__put | PUT | /teaching-assignments/ | Admin | 404 | 404 | Missing teaching assignment update. |
+| PASS | put_assignment_teaching_assignments__put | PUT | /teaching-assignments/ | GiaoVu | 404 | 404 | Missing teaching assignment update. |
+| PASS | delete_assignment_endpoint_teaching_assignments__class_id___subject_id__delete | DELETE | /teaching-assignments/GLH/CTRR | Admin | 404 | 404 | Missing teaching assignment delete. |
+| PASS | delete_assignment_endpoint_teaching_assignments__class_id___subject_id__delete | DELETE | /teaching-assignments/GLH/CTRR | GiaoVu | 403 | 403 | Missing teaching assignment delete. |
+| PASS | post_exam_result_exam_results__post | POST | /exam-results/ | Admin | 409 | 409 | Duplicate existing exam attempt. |
+| PASS | post_exam_result_exam_results__post | POST | /exam-results/ | GiaoVu | 409 | 409 | Duplicate existing exam attempt. |
+| PASS | put_exam_result_exam_results__student_id___subject_id___attempt__put | PUT | /exam-results/SP1V5/CSDL/1 | Admin | 404 | 404 | Missing student exam update. |
+| PASS | put_exam_result_exam_results__student_id___subject_id___attempt__put | PUT | /exam-results/SP1V5/CSDL/1 | GiaoVu | 404 | 404 | Missing student exam update. |
+| PASS | delete_exam_result_endpoint_exam_results__student_id___subject_id___attempt__delete | DELETE | /exam-results/SP1V5/CSDL/1 | Admin | 404 | 404 | Missing student exam delete. |
+| PASS | delete_exam_result_endpoint_exam_results__student_id___subject_id___attempt__delete | DELETE | /exam-results/SP1V5/CSDL/1 | GiaoVu | 403 | 403 | Missing student exam delete. |
+| PASS | post_exam_result_exam_results__post | POST | /exam-results/ | Admin | 201 | 201 | Create attempt 1 for summary verification. |
+| PASS | summary_after_add_1 | SELECT | HOCVIEN | SQL Server | {"DIEMTB": "3.00", "GHICHU": null, "XEPLOAI": "Y"} | {"DIEMTB": "3.00", "GHICHU": null, "XEPLOAI": "Y"} | Derived student summary after real SQL Server write. |
+| PASS | post_exam_result_exam_results__post | POST | /exam-results/ | Admin | 201 | 201 | Create attempt 2 for summary verification. |
+| PASS | summary_after_add_2 | SELECT | HOCVIEN | SQL Server | {"DIEMTB": "4.00", "GHICHU": null, "XEPLOAI": "Y"} | {"DIEMTB": "4.00", "GHICHU": null, "XEPLOAI": "Y"} | Derived student summary after real SQL Server write. |
+| PASS | post_exam_result_exam_results__post | POST | /exam-results/ | Admin | 201 | 201 | Create attempt 3 for summary verification. |
+| PASS | summary_after_add_3 | SELECT | HOCVIEN | SQL Server | {"DIEMTB": "4.50", "GHICHU": "Cấm thi", "XEPLOAI": "Y"} | {"DIEMTB": "4.50", "GHICHU": "Cấm thi", "XEPLOAI": "Y"} | Derived student summary after real SQL Server write. |
+| PASS | put_exam_result_exam_results__student_id___subject_id___attempt__put | PUT | /exam-results/K1105/CTRR/3 | Admin | 200 | 200 | Update latest attempt and check recomputed summary. |
+| PASS | summary_after_update_3 | SELECT | HOCVIEN | SQL Server | {"DIEMTB": "8.00", "GHICHU": null, "XEPLOAI": "G"} | {"DIEMTB": "8.00", "GHICHU": null, "XEPLOAI": "G"} | Derived student summary after real SQL Server write. |
+| PASS | delete_exam_result_endpoint_teardown | DELETE | /exam-results/K1105/CTRR/3 | Admin | 200 | 200 | Remove this run's test attempt, newest first. |
+| PASS | summary_after_delete_3 | SELECT | HOCVIEN | SQL Server | {"DIEMTB": "4.00", "GHICHU": null, "XEPLOAI": "Y"} | {"DIEMTB": "4.00", "GHICHU": null, "XEPLOAI": "Y"} | Derived student summary after real SQL Server write. |
+| PASS | delete_exam_result_endpoint_teardown | DELETE | /exam-results/K1105/CTRR/2 | Admin | 200 | 200 | Remove this run's test attempt, newest first. |
+| PASS | summary_after_delete_2 | SELECT | HOCVIEN | SQL Server | {"DIEMTB": "3.00", "GHICHU": null, "XEPLOAI": "Y"} | {"DIEMTB": "3.00", "GHICHU": null, "XEPLOAI": "Y"} | Derived student summary after real SQL Server write. |
+| PASS | delete_exam_result_endpoint_teardown | DELETE | /exam-results/K1105/CTRR/1 | Admin | 200 | 200 | Remove this run's test attempt, newest first. |
+| PASS | summary_after_delete_1 | SELECT | HOCVIEN | SQL Server | {"DIEMTB": null, "GHICHU": null, "XEPLOAI": null} | {"DIEMTB": null, "GHICHU": null, "XEPLOAI": null} | Derived student summary after real SQL Server write. |
+| PASS | deactivate_account_endpoint_accounts__username__deactivate_patch | PATCH | /accounts/it_gv_300b830880ef/deactivate | Admin | 200 | 200 | Deactivate this run's generated GiaoVu account. |
