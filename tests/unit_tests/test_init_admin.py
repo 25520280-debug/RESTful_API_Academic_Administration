@@ -1,4 +1,4 @@
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 
 import pytest
 
@@ -44,3 +44,34 @@ def test_initialize_admin_refuses_second_admin_without_writing(monkeypatch):
 
     create.assert_not_called()
     db.commit.assert_not_called()
+
+
+def test_main_creates_account_table_before_prompting_for_admin(monkeypatch):
+    events = []
+    db = Mock()
+    session = MagicMock()
+    session.__enter__.return_value = db
+    session.__exit__.return_value = False
+    monkeypatch.setattr(
+        init_admin.Base.metadata,
+        "create_all",
+        lambda bind: events.append(("create_all", bind))
+    )
+    monkeypatch.setattr(init_admin, "engine", object())
+    monkeypatch.setattr(init_admin, "SessionLocal", Mock(return_value=session))
+    monkeypatch.setattr("builtins.input", lambda prompt: "admin1")
+    monkeypatch.setattr(init_admin, "getpass", lambda prompt: "safe-password")
+    monkeypatch.setattr(init_admin, "admin_account_exists", lambda db: False)
+    monkeypatch.setattr(init_admin, "hash_password", lambda password: "hashed")
+    monkeypatch.setattr(init_admin, "create_account", lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        db,
+        "commit",
+        Mock(side_effect=lambda: events.append(("commit", None)))
+    )
+
+    result = init_admin.main()
+
+    assert result == 0
+    assert events[0][0] == "create_all"
+    assert events[1][0] == "commit"

@@ -4,7 +4,7 @@ from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
-from app.database import SessionLocal
+from app.database import Base, SessionLocal, engine
 from app.repositories.accounts_repositories import (
     admin_account_exists,
     create_account
@@ -33,6 +33,7 @@ def initialize_admin(db: Session, username: str, password: str) -> None:
 
 
 def main() -> int:
+    Base.metadata.create_all(bind=engine)
     username = input("Admin username: ").strip()
     password = getpass("Admin password: ")
     confirmation = getpass("Confirm admin password: ")
