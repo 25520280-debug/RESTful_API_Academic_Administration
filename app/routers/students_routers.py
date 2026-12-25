@@ -83,12 +83,12 @@ def get_student(
     dependencies=[Depends(require_business_create)]
 )
 def post_student(
-        mahv: str = Query(...),
-        ho: str = Query(...),
-        ten: str = Query(...),
+        mahv: str = Query(..., min_length=1, max_length=5),
+        ho: str = Query(..., min_length=1, max_length=40),
+        ten: str = Query(..., min_length=1, max_length=10),
         ngsinh: date = Query(...),
-        gioitinh: str = Query(...),
-        malop: str = Query(...),
+        gioitinh: str = Query(..., min_length=1, max_length=3),
+        malop: str = Query(..., min_length=3, max_length=3),
         *,
         db : Session = Depends(get_db)
 ):
@@ -103,6 +103,8 @@ def post_student(
     )
     try : create_student(db, stud)
 
+    except InvalidInputError as e :
+        raise http_exception_for_error(e)
     except ResourceNotFoundError as e :
         raise http_exception_for_error(e)
     except DuplicateResourceError as e :
@@ -118,12 +120,12 @@ def post_student(
     dependencies=[Depends(require_business_update)]
 )
 def put_student(
-        mahv: str = Query(...),
-        ho: str = Query(...),
-        ten: str = Query(...),
+        mahv: str = Query(..., min_length=1, max_length=5),
+        ho: str = Query(..., min_length=1, max_length=40),
+        ten: str = Query(..., min_length=1, max_length=10),
         ngsinh: date = Query(...),
-        gioitinh: str = Query(...),
-        malop: str = Query(...),
+        gioitinh: str = Query(..., min_length=1, max_length=3),
+        malop: str = Query(..., min_length=3, max_length=3),
         *,
         db : Session = Depends(get_db)
 ):
@@ -142,6 +144,8 @@ def put_student(
             return {"message": "Student information is already up to date !"}
 
     except ResourceNotFoundError as e :
+        raise http_exception_for_error(e)
+    except InvalidInputError as e :
         raise http_exception_for_error(e)
 
     return {

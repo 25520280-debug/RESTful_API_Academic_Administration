@@ -11,7 +11,7 @@ import jwt
 from app.database import get_db
 from app.core.security import decode_access_token
 from app.core.exceptions import InvalidRoleError
-from app.core.roles import BaseRole, Permission
+from app.core.roles import AbcRole, Permission
 from app.repositories.accounts_repositories import (
     get_account_by_username
 )
@@ -23,7 +23,7 @@ bearer_scheme = HTTPBearer(auto_error=False)
 @dataclass(frozen=True)
 class AuthenticatedAccount:
     account: TaiKhoan
-    role: BaseRole
+    role: AbcRole
 
 
 def get_current_account(

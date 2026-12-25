@@ -13,7 +13,7 @@ class Permission(str, Enum):
     VIEW_STATISTICS = "view_statistics"
 
 
-class BaseRole(ABC):
+class AbcRole(ABC):
     @property
     @abstractmethod
     def permissions(self) -> frozenset[Permission]:
@@ -24,13 +24,13 @@ class BaseRole(ABC):
         return permission in self.permissions
 
 
-class AdminRole(BaseRole):
+class AdminRole(AbcRole):
     @property
     def permissions(self) -> frozenset[Permission]:
         return frozenset(Permission)
 
 
-class GiaoVuRole(BaseRole):
+class GiaoVuRole(AbcRole):
     @property
     def permissions(self) -> frozenset[Permission]:
         return frozenset({
@@ -41,13 +41,13 @@ class GiaoVuRole(BaseRole):
         })
 
 
-ROLE_REGISTRY: dict[str, type[BaseRole]] = {
+ROLE_REGISTRY: dict[str, type[AbcRole]] = {
     "Admin": AdminRole,
     "GiaoVu": GiaoVuRole
 }
 
 
-def create_role(role_name: str) -> BaseRole:
+def create_role(role_name: str) -> AbcRole:
     """ Tạo đối tượng vai trò từ giá trị trong database. """
     role_class = ROLE_REGISTRY.get(role_name)
     if role_class is None:

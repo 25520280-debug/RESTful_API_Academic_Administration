@@ -45,8 +45,8 @@ lệnh lưu vào lịch sử terminal.
 
 ## Nạp cơ sở dữ liệu
 
-Hai script nguồn nằm ở `..\DATABASE\QuanLyGiaoVu_API.sql` và
-`..\DATABASE\QuanLyGiaoVu_DuLieuMau.sql`. Script thứ nhất tạo tám bảng nghiệp
+Hai script nguồn nằm ở `.\DATABASE\QuanLyGiaoVu_API.sql` và
+`.\DATABASE\QuanLyGiaoVu_DuLieuMau.sql`. Script thứ nhất tạo tám bảng nghiệp
 vụ và các ràng buộc; script thứ hai nạp dữ liệu mẫu. Nạp lần đầu vào cơ sở dữ
 liệu trống. Không chạy script dữ liệu mẫu lặp lại trên cùng một cơ sở dữ liệu.
 
@@ -58,8 +58,8 @@ không bị sửa. Thay thế tên cơ sở dữ liệu trong bản sao bằng
 $testSqlDir = Join-Path $env:TEMP 'QuanLyGiaoVu_Test_SQL'
 New-Item -ItemType Directory -Force $testSqlDir | Out-Null
 
-$ddl = Get-Content -Raw -Encoding UTF8 ..\DATABASE\QuanLyGiaoVu_API.sql
-$seed = Get-Content -Raw -Encoding UTF8 ..\DATABASE\QuanLyGiaoVu_DuLieuMau.sql
+$ddl = Get-Content -Raw -Encoding UTF8 .\DATABASE\QuanLyGiaoVu_API.sql
+$seed = Get-Content -Raw -Encoding UTF8 .\DATABASE\QuanLyGiaoVu_DuLieuMau.sql
 $ddl.Replace('QuanLyGiaoVu', 'QuanLyGiaoVu_Test') |
     Set-Content -Encoding UTF8 (Join-Path $testSqlDir 'QuanLyGiaoVu_API.sql')
 $seed.Replace('QuanLyGiaoVu', 'QuanLyGiaoVu_Test') |

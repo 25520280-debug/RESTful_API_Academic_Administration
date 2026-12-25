@@ -1,6 +1,6 @@
 from sqlalchemy import Column, String, Boolean
 
-from app.core.roles import BaseRole, create_role
+from app.core.roles import AbcRole, create_role
 from app.database import Base
 
 class TaiKhoan(Base):
@@ -19,7 +19,7 @@ class TaiKhoan(Base):
         """Kiểm tra vai trò tài khoản."""
         return self.VAITRO == role
 
-    def get_role(self) -> BaseRole:
+    def get_role(self) -> AbcRole:
         """Tạo đối tượng vai trò từ vai trò hiện tại của tài khoản."""
         return create_role(self.VAITRO)
 

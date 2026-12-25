@@ -1,3 +1,5 @@
+from datetime import date
+
 from sqlalchemy.orm import Session
 from app.core.exceptions import (
     ResourceNotFoundError,
@@ -24,6 +26,17 @@ from app.schemas.students_schemas import (
 )
 from app.services.general_services import build_paginated_response
 from app.repositories.exam_results_repositories import has_students_exam
+
+
+def _validate_student_age(stud: StudentCreate) -> None:
+    """ Ensure a student is at least 18 years old. """
+    today = date.today()
+    age = today.year - stud.NGSINH.year - (
+        (today.month, today.day) < (stud.NGSINH.month, stud.NGSINH.day)
+    )
+    if age < 18:
+        raise InvalidInputError("Student must be at least 18 years old !")
+
 
 def get_all_students(
         db: Session,
@@ -66,6 +79,8 @@ def create_student(
         stud : StudentCreate
 ):
     """ Hàm tạo dữ liệu học viên mới. """
+    _validate_student_age(stud)
+
     if get_student_from_repo(db, stud.MAHV) is not None:
         raise DuplicateResourceError("Student already exists !")
     if get_class_from_repo(db, stud.MALOP) is None:
@@ -99,6 +114,8 @@ def update_student(
         stud : StudentCreate
 ):
     """ Hàm cập nhật toàn phần dữ liệu học viên. """
+    _validate_student_age(stud)
+
     current_student = get_student_from_repo(db, stud.MAHV)
 
     if current_student is None:
