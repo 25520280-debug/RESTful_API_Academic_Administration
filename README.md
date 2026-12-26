@@ -1,18 +1,46 @@
-﻿# AcademicAdministration
+# AcademicAdministration
 
-RESTful API quản lý giáo vụ cho đồ án IE221. Ứng dụng dùng FastAPI, Pydantic,
-SQLAlchemy, PyODBC và Microsoft SQL Server; cấu trúc xử lý chính là
-Router → Service → Repository.
+RESTful API quản lý giáo vụ, triển khai bằng FastAPI, Pydantic, SQLAlchemy,
+PyODBC và Microsoft SQL Server theo luồng Router → Service → Repository.
 
-## Yêu cầu
+## Phạm vi
 
-- Python tương thích với các phiên bản thư viện trong `requirements.txt`.
+Phiên bản tối giản có 7 bảng: `KHOA`, `GIAOVIEN`, `LOP`, `HOCVIEN`,
+`MONHOC`, `KETQUATHI` và `TAIKHOAN`. API giữ xác thực/tài khoản cùng sáu
+nhóm dữ liệu nghiệp vụ: khoa, giáo viên, lớp, học viên, môn học và kết quả
+thi. Các API môn học tiên quyết, phân công giảng dạy và thống kê đã được bỏ.
+
+Một kết quả thi được định danh duy nhất bởi `(MAHV, MAMH)`; điểm nằm trong
+khoảng 0–10. Sau khi thêm, sửa hoặc xóa điểm, API tính lại điểm trung bình
+cộng của các môn có kết quả, làm tròn hai chữ số, và xếp loại:
+
+| Điểm trung bình | Mã xếp loại |
+|---|---|
+| Từ 9.0 | `XS` |
+| Từ 8.0 đến dưới 9.0 | `G` |
+| Từ 6.5 đến dưới 8.0 | `K` |
+| Từ 5.0 đến dưới 6.5 | `TB` |
+| Dưới 5.0 | `Y` |
+
+Học viên chưa có điểm nhận `DIEMTB`/`XEPLOAI` là `null`. `KQUA` được SQL
+Server tính từ điểm. Sĩ số lớp được truy vấn từ số học viên đang thuộc lớp;
+client không thể ghi `SISO`. Lớp trưởng phải là học viên của lớp đó, và
+trưởng khoa phải là giáo viên thuộc khoa. Các quan hệ này để trống khi tạo
+mới rồi gán sau khi tạo đủ bản ghi.
+
+`MUCLUONG` là số nguyên theo đồng Việt Nam (VND); ví dụ `15000000` tương
+đương 15.000.000 VND. Không truyền dấu phân cách hoặc ký hiệu tiền tệ.
+
+Quy tắc RB11 vẫn được giữ theo yêu cầu trước đó: học viên phải đủ 18 tuổi
+tại ngày tạo/cập nhật; ngày sinh nhật thứ 18 được tính chính xác.
+
+## Yêu cầu và cài đặt
+
+- Python tương thích với các phiên bản trong `requirements.txt`.
 - Microsoft SQL Server và ODBC Driver for SQL Server.
-- `sqlcmd` nếu nạp cơ sở dữ liệu bằng dòng lệnh.
+- `sqlcmd` để nạp script bằng dòng lệnh (hoặc SSMS).
 
-## Cài đặt
-
-Mở PowerShell tại thư mục `AcademicAdministration`:
+Tại thư mục dự án trong PowerShell:
 
 ```powershell
 py -m venv .venv
@@ -20,154 +48,73 @@ py -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Nếu PowerShell chặn kích hoạt môi trường ảo, có thể gọi trực tiếp
-`.\.venv\Scripts\python.exe` thay cho `python`.
+## Tạo database mới
 
-## Cấu hình
+Chỉ chạy hai script sau trên một database trống:
 
-Ứng dụng đọc cấu hình từ biến môi trường hoặc tệp `.env` cục bộ trong thư mục
-dự án. Không đưa `.env` lên Git và không ghi giá trị bí mật vào tài liệu.
+1. `.\DATABASE\QuanLyGiaoVu_API.sql`
+2. `.\DATABASE\QuanLyGiaoVu_DuLieuMau.sql`
+
+DDL tạo 7 bảng và các ràng buộc; seed nạp dữ liệu mẫu gồm một điểm cho mỗi
+cặp học viên/môn học. Scripts này là schema mới và không phải migration:
+không chạy chúng lên database cũ hoặc database đang có dữ liệu cần giữ.
+
+Để chạy tích hợp an toàn, tạo database riêng tên `QuanLyGiaoVu_Test` và nạp
+hai script trên đó. Không dùng database thật.
+
+## Cấu hình và chạy
+
+Ứng dụng đọc biến môi trường hoặc `.env` cục bộ. Không commit `.env` hoặc ghi
+secret vào tài liệu.
 
 | Biến | Mô tả |
 |---|---|
-| `DB_SERVER` | Tên máy chủ hoặc instance SQL Server; bắt buộc. |
-| `DB_NAME` | Tên cơ sở dữ liệu ứng dụng. |
-| `DB_DRIVER` | Tên ODBC Driver. |
-| `DB_TRUSTED_CONNECTION` | Chọn xác thực Windows hay xác thực SQL Server. |
-| `DB_TRUST_SERVER_CERT` | Cấu hình tin cậy chứng chỉ máy chủ. |
-| `DB_USER` | Tài khoản SQL Server khi không dùng xác thực Windows. |
-| `DB_PASSWORD` | Mật khẩu SQL Server khi không dùng xác thực Windows. |
-| `SECRET_KEY` | Khóa ký JWT; bắt buộc và phải được giữ bí mật. |
+| `DB_SERVER` | SQL Server/instance. |
+| `DB_NAME` | Tên database. |
+| `DB_DRIVER` | ODBC driver. |
+| `DB_TRUSTED_CONNECTION` | Dùng xác thực Windows hay SQL Server. |
+| `DB_TRUST_SERVER_CERT` | Cấu hình chứng chỉ máy chủ. |
+| `DB_USER`, `DB_PASSWORD` | Chỉ dùng khi chọn xác thực SQL Server. |
+| `SECRET_KEY` | Khóa ký JWT, giữ bí mật. |
 
-Khi dùng xác thực SQL Server, cung cấp `DB_USER` và `DB_PASSWORD` qua môi
-trường an toàn của máy chạy ứng dụng. Không truyền mật khẩu trực tiếp trong
-lệnh lưu vào lịch sử terminal.
-
-## Nạp cơ sở dữ liệu
-
-Hai script nguồn nằm ở `.\DATABASE\QuanLyGiaoVu_API.sql` và
-`.\DATABASE\QuanLyGiaoVu_DuLieuMau.sql`. Script thứ nhất tạo tám bảng nghiệp
-vụ và các ràng buộc; script thứ hai nạp dữ liệu mẫu. Nạp lần đầu vào cơ sở dữ
-liệu trống. Không chạy script dữ liệu mẫu lặp lại trên cùng một cơ sở dữ liệu.
-
-Ví dụ sau tạo các bản sao tạm để dùng cơ sở dữ liệu kiểm thử riêng. Script gốc
-không bị sửa. Thay thế tên cơ sở dữ liệu trong bản sao bằng
-`QuanLyGiaoVu_Test`:
-
-```powershell
-$testSqlDir = Join-Path $env:TEMP 'QuanLyGiaoVu_Test_SQL'
-New-Item -ItemType Directory -Force $testSqlDir | Out-Null
-
-$ddl = Get-Content -Raw -Encoding UTF8 .\DATABASE\QuanLyGiaoVu_API.sql
-$seed = Get-Content -Raw -Encoding UTF8 .\DATABASE\QuanLyGiaoVu_DuLieuMau.sql
-$ddl.Replace('QuanLyGiaoVu', 'QuanLyGiaoVu_Test') |
-    Set-Content -Encoding UTF8 (Join-Path $testSqlDir 'QuanLyGiaoVu_API.sql')
-$seed.Replace('QuanLyGiaoVu', 'QuanLyGiaoVu_Test') |
-    Set-Content -Encoding UTF8 (Join-Path $testSqlDir 'QuanLyGiaoVu_DuLieuMau.sql')
-
-$server = Read-Host 'SQL Server instance'
-sqlcmd -S $server -E -I -b -i (Join-Path $testSqlDir 'QuanLyGiaoVu_API.sql')
-sqlcmd -S $server -E -I -b -i (Join-Path $testSqlDir 'QuanLyGiaoVu_DuLieuMau.sql')
-```
-
-`-I` bật `QUOTED_IDENTIFIER`; `-b` trả lỗi nếu script SQL thất bại. Ví dụ dùng
-xác thực Windows (`-E`). Nếu dùng tài khoản SQL Server, thay `-E` bằng `-U`
-và nhập thông tin xác thực theo chính sách nội bộ; không thêm mật khẩu vào
-lệnh. Chỉ áp dụng các script lên database kiểm thử được phép tạo và chưa có dữ
-liệu.
-
-## Tạo tài khoản Admin
-
-Sau khi cấu hình kết nối tới database cần dùng:
+Tạo Admin đầu tiên trong database đã cấu hình:
 
 ```powershell
 python init_admin.py
 ```
 
-Chương trình yêu cầu tên đăng nhập, mật khẩu và xác nhận mật khẩu; mật khẩu
-được nhập ẩn. Chương trình chỉ tạo Admin đầu tiên khi database chưa có Admin.
-Tài khoản đăng ký qua `/auth/register` là GiaoVu chưa kích hoạt; Admin kích
-hoạt tài khoản qua API quản lý tài khoản.
-
-## Chạy API
-
-Đặt các biến môi trường cần thiết hoặc cấu hình `.env` cục bộ, rồi chạy tại
-thư mục dự án:
+Đăng ký tài khoản qua `POST /auth/register` tạo tài khoản `GiaoVu` chưa kích
+hoạt. Admin kích hoạt tài khoản trước khi đăng nhập. Chạy API:
 
 ```powershell
 uvicorn app.main:app --reload
 ```
 
-Swagger UI: `http://127.0.0.1:8000/docs`. Khi nạp ứng dụng, SQLAlchemy gọi
-`Base.metadata.create_all` cho bảng tài khoản `TAIKHOAN`; tám bảng nghiệp vụ
-được tạo bởi script SQL.
+Swagger UI: `http://127.0.0.1:8000/docs`.
 
-## Chức năng và phân quyền
+## Xác thực và quyền
 
-API cung cấp các nhóm endpoint: xác thực, quản lý tài khoản, học viên, lớp,
-khoa, giáo viên, môn học, môn học điều kiện, phân công giảng dạy, kết quả thi
-và thống kê. Danh sách operation hiện tại được phản ánh trong OpenAPI.
+JWT và bcrypt được giữ lại. Người chưa đăng nhập chỉ gọi được đăng ký/đăng
+nhập.
 
-- **Admin:** được cấp tất cả quyền trong chính sách ứng dụng.
-- **GiaoVu:** được đọc, tạo và cập nhật dữ liệu nghiệp vụ, xem thống kê; không
-  được xóa dữ liệu hoặc quản lý tài khoản.
-- Chưa có vai trò HOCVIEN.
+- **Admin:** quản lý tài khoản, dữ liệu nghiệp vụ và xóa dữ liệu.
+- **GiaoVu:** đọc, thêm và cập nhật dữ liệu nghiệp vụ; không được quản lý/xóa
+  tài khoản hoặc xóa dữ liệu nghiệp vụ.
+- Không thể tự đăng ký với vai trò Admin; vai trò mới là GiaoVu chưa kích
+  hoạt.
+- Không thể vô hiệu hóa hoặc xóa Admin hoạt động cuối cùng.
 
-Kết quả thi được kiểm tra bằng các lớp quy tắc riêng: điểm trong khoảng 0–10
-với tối đa hai chữ số thập phân; tối đa ba lần thi liên tiếp; môn đã học xong
-trước ngày thi; lần thi trước dưới 5 mới được thi lại; ngày thi sau muộn hơn
-lần trước; chỉ cập nhật hoặc xóa lần thi cuối. Sau khi thay đổi kết quả, API
-tính lại `DIEMTB`, `XEPLOAI` và `GHICHU` trong cùng transaction. `KQUA` là cột
-tính toán của SQL Server và không được gửi khi ghi.
+## Kiểm thử
 
-## Unit test
-
-Từ thư mục dự án, chạy:
+Unit test dùng mock và không kết nối SQL Server:
 
 ```powershell
 python -m pytest tests/unit_tests -q
 ```
 
-Unit test dùng mock và không cần kết nối SQL Server. Kết quả chạy gần nhất
-trong bản kiểm thử cô lập không có `.env`: **97 passed**, một cảnh báo
-deprecation từ `starlette.testclient`.
-
-Các kiểm tra database-free của runner tích hợp:
-
-```powershell
-python -m pytest tests/integration_tests/test_live_api_checks.py -q
-```
-
-## Kiểm thử tích hợp trên database test
-
-1. Nạp hai bản sao script lên database riêng `QuanLyGiaoVu_Test` như hướng dẫn
-   ở trên; không dùng database đang có dữ liệu thật.
-2. Cấu hình ứng dụng trỏ tới `QuanLyGiaoVu_Test`, tạo Admin và khởi động API.
-3. Mở một PowerShell tương tác khác, đặt `DB_NAME` thành
-   `QuanLyGiaoVu_Test`. Cung cấp các biến kết nối cần thiết hoặc nhập thông tin
-   khi runner yêu cầu.
-4. Chạy từ thư mục dự án:
-
-   ```powershell
-   python tests/integration_tests/run_live_api_checks.py
-   ```
-
-Runner yêu cầu nhập username Admin và đọc mật khẩu bằng prompt ẩn. Trước khi
-thực hiện thao tác ghi, runner kết nối trực tiếp và xác nhận
-`SELECT DB_NAME()` trả về đúng `QuanLyGiaoVu_Test`. Runner kiểm tra route bằng
-Admin và GiaoVu, sau đó xác minh các trường `DIEMTB`, `XEPLOAI`, `GHICHU` sau
-khi thêm, sửa và xóa kết quả thi. Dữ liệu điểm thử được xóa theo thứ tự lần
-thi mới nhất trước; tài khoản GiaoVu kiểm thử được vô hiệu hóa. Mật khẩu và
-token không được ghi vào báo cáo hay Postman collection.
-
-Kết quả tích hợp gần nhất trong
-`tests/integration_tests/live_api_test_report.txt` (23/12/2026):
-**141 PASS, 0 FAIL, 0 CHƯA GỌI**. Đây là kết quả chạy trên SQL Server kiểm
-thử `QuanLyGiaoVu_Test`, không phải một lần chạy từ mock.
-
-## Hạn chế đã biết
-
-- Chưa có vai trò HOCVIEN.
-- Chưa xử lý ghi đồng thời giữa nhiều yêu cầu cập nhật.
-- Ràng buộc nghiệp vụ được kiểm tra ở API; ghi trực tiếp bằng SQL không đi
-  qua các bước kiểm tra của API và có thể bỏ qua chúng.
+Postman collection gồm các endpoint hiện hỗ trợ tại
+`tests/api_tests/AcademicAdministration.postman_collection.json`. Gửi request
+đăng nhập để lưu JWT vào collection, sau đó dùng Swagger UI tại
+`http://127.0.0.1:8000/docs` hoặc Postman để kiểm tra API thủ công. Unit test
+đối chiếu collection với hợp đồng OpenAPI; không chạy integration test trên
+SQL Server.

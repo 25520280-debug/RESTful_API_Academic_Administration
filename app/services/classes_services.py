@@ -9,7 +9,6 @@ from app.core.exceptions import (
 )
 from app.repositories.classes_repositories import (
     class_has_students,
-    class_has_teaching_assignments,
     count_all_classes,
     create_class_from_repo,
     delete_class_from_repo,
@@ -102,7 +101,7 @@ def delete_class(db: Session, class_id: str) -> None:
     """ Hàm xóa dữ liệu lớp học. """
     if get_class_from_repo(db, class_id) is None:
         raise ResourceNotFoundError("Class not found !")
-    if class_has_students(db, class_id) or class_has_teaching_assignments(db, class_id):
+    if class_has_students(db, class_id):
         raise ResourceConflictError("Cannot delete a class with dependent records !")
 
     try:

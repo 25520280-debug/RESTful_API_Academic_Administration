@@ -11,7 +11,8 @@ from app.schemas.general_schemas import MessageResponse
 from app.services.accounts_services import (
     activate_account,
     deactivate_account,
-    get_all_accounts
+    get_all_accounts,
+    remove_account
 )
 
 router = APIRouter()
@@ -66,3 +67,19 @@ def deactivate_account_endpoint(
     except ResourceNotFoundError as error:
         raise http_exception_for_error(error) from error
     return {"message": "Account deactivated successfully !"}
+
+
+@router.delete(
+    "/{username}",
+    response_model=MessageResponse,
+    dependencies=[manage_accounts]
+)
+def delete_account_endpoint(
+        username: str,
+        db: Session = Depends(get_db)
+):
+    try:
+        remove_account(db, username)
+    except (ResourceConflictError, ResourceNotFoundError) as error:
+        raise http_exception_for_error(error) from error
+    return {"message": "Account deleted successfully !"}

@@ -10,7 +10,6 @@ class Permission(str, Enum):
     UPDATE_BUSINESS_DATA = "update_business_data"
     DELETE_BUSINESS_DATA = "delete_business_data"
     MANAGE_ACCOUNTS = "manage_accounts"
-    VIEW_STATISTICS = "view_statistics"
 
 
 class AbcRole(ABC):
@@ -36,8 +35,7 @@ class GiaoVuRole(AbcRole):
         return frozenset({
             Permission.READ_BUSINESS_DATA,
             Permission.CREATE_BUSINESS_DATA,
-            Permission.UPDATE_BUSINESS_DATA,
-            Permission.VIEW_STATISTICS
+            Permission.UPDATE_BUSINESS_DATA
         })
 
 

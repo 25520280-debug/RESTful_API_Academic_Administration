@@ -1,5 +1,3 @@
-from datetime import date
-
 from sqlalchemy import exc
 from sqlalchemy.orm import Session
 
@@ -17,39 +15,21 @@ from app.repositories.teachers_repositories import (
     get_teacher_from_repo,
     get_teachers_from_repo,
     search_teachers_from_repo,
-    teacher_has_assignments,
-    teacher_has_assignments_outside_department,
     teacher_is_department_head,
-    teacher_salary_conflicts,
     update_teacher_from_repo
 )
 from app.schemas.teachers_schemas import TeacherCreate
 from app.services.general_services import build_paginated_response
 
-_ALLOWED_DEGREES = {"TS", "PTS", "Ths", "KS", "CN"}
 _ALLOWED_GENDERS = {"Nam", "Nữ"}
 
 
 def _validate_teacher(teacher: TeacherCreate) -> None:
     """ Hàm kiểm tra dữ liệu giáo viên. """
-    if teacher.HOCVI is not None and teacher.HOCVI not in _ALLOWED_DEGREES:
-        raise InvalidInputError("Invalid teacher degree !")
     if teacher.GIOITINH is not None and teacher.GIOITINH not in _ALLOWED_GENDERS:
         raise InvalidInputError("Invalid teacher gender !")
-    if teacher.HESO is not None and teacher.HESO <= 0:
-        raise InvalidInputError("Salary coefficient must be greater than zero !")
     if teacher.MUCLUONG is not None and teacher.MUCLUONG < 0:
         raise InvalidInputError("Salary cannot be negative !")
-    if teacher.NGSINH and teacher.NGVL:
-        earliest_start = date(
-            teacher.NGSINH.year + 22,
-            teacher.NGSINH.month,
-            min(teacher.NGSINH.day, 28)
-            if teacher.NGSINH.month == 2 and teacher.NGSINH.day == 29
-            else teacher.NGSINH.day
-        )
-        if teacher.NGVL < earliest_start:
-            raise InvalidInputError("Teacher must be at least 22 years old when hired !")
 
 
 def get_all_teachers(
@@ -93,17 +73,18 @@ def _validate_department(db: Session, teacher: TeacherCreate) -> None:
         raise ResourceNotFoundError("Department not found !")
 
 
-def _validate_department_head(
+def _validate_department_head_assignment(
         db: Session,
-        current_teacher: dict | None,
+        current_teacher: dict,
         teacher: TeacherCreate
 ) -> None:
-    """ Hàm kiểm tra dữ liệu giáo viên. """
-    if current_teacher and teacher_is_department_head(db, teacher.MAGV):
-        if teacher.HOCVI not in {"TS", "PTS"} or teacher.MAKHOA != current_teacher["MAKHOA"]:
-            raise InvalidInputError(
-                "A department head must remain a TS/PTS teacher in the same department !"
-            )
+    if (
+        teacher.MAKHOA != current_teacher["MAKHOA"]
+        and teacher_is_department_head(db, teacher.MAGV)
+    ):
+        raise ResourceConflictError(
+            "Replace the department head before changing the teacher's department !"
+        )
 
 
 def create_teacher(db: Session, teacher: TeacherCreate) -> None:
@@ -112,10 +93,6 @@ def create_teacher(db: Session, teacher: TeacherCreate) -> None:
         raise DuplicateResourceError("Teacher already exists !")
     _validate_teacher(teacher)
     _validate_department(db, teacher)
-    if teacher_salary_conflicts(db, teacher):
-        raise InvalidInputError(
-            "Teachers with the same degree, academic title and coefficient must have equal salary !"
-        )
     try:
         create_teacher_from_repo(db, teacher)
         db.commit()
@@ -134,18 +111,7 @@ def update_teacher(db: Session, teacher: TeacherCreate) -> None:
         raise ResourceNotFoundError("Teacher not found !")
     _validate_teacher(teacher)
     _validate_department(db, teacher)
-    _validate_department_head(db, current_teacher, teacher)
-    if (
-        teacher.MAKHOA != current_teacher["MAKHOA"]
-        and teacher_has_assignments_outside_department(db, teacher.MAGV, teacher.MAKHOA)
-    ):
-        raise ResourceConflictError(
-            "Teacher department cannot change while assignments belong to another department !"
-        )
-    if teacher_salary_conflicts(db, teacher):
-        raise InvalidInputError(
-            "Teachers with the same degree, academic title and coefficient must have equal salary !"
-        )
+    _validate_department_head_assignment(db, current_teacher, teacher)
     try:
         affected_rows = update_teacher_from_repo(db, teacher)
         if affected_rows == 0:
@@ -163,7 +129,7 @@ def delete_teacher(db: Session, teacher_id: str) -> None:
     """ Hàm xóa dữ liệu giáo viên. """
     if get_teacher_from_repo(db, teacher_id) is None:
         raise ResourceNotFoundError("Teacher not found !")
-    if teacher_is_department_head(db, teacher_id) or teacher_has_assignments(db, teacher_id):
+    if teacher_is_department_head(db, teacher_id):
         raise ResourceConflictError("Cannot delete a teacher with dependent records !")
     try:
         affected_rows = delete_teacher_from_repo(db, teacher_id)

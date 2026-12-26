@@ -17,7 +17,12 @@ class TeacherCreate(BaseModel):
 	NGSINH		:	date | None		=	None
 	NGVL		:	date | None		=	None
 	HESO		:	Decimal | None	=	None
-	MUCLUONG	:	Decimal | None	=	None
+	MUCLUONG	:	Decimal | None	=	Field(
+		default=None,
+		ge=0,
+		decimal_places=0,
+		description="Lương theo đồng Việt Nam (VND), số nguyên."
+	)
 	MAKHOA		:	str | None		=	Field(default=None, max_length=4)
 
 
@@ -32,7 +37,9 @@ class TeacherResponse(BaseModel):
 	NGSINH		:	date | None
 	NGVL		:	date | None
 	HESO		:	Decimal | None
-	MUCLUONG	:	Decimal | None
+	MUCLUONG	:	Decimal | None	=	Field(
+		description="Lương theo đồng Việt Nam (VND), số nguyên."
+	)
 	MAKHOA		:	str | None
 
 

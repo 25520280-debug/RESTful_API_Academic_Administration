@@ -98,21 +98,13 @@ def class_has_students(db: Session, class_id: str) -> bool:
     )
     return result.scalar() is not None
 
-def class_has_teaching_assignments(db: Session, class_id: str) -> bool:
-    """ Hàm kiểm tra lớp học trong database. """
-    result = db.execute(
-        text("SELECT 1 FROM GIANGDAY WHERE MALOP = :class_id"),
-        {"class_id": class_id}
-    )
-    return result.scalar() is not None
-
 def create_class_from_repo(db: Session, class_data: ClassCreate) -> None:
     """ Hàm thêm lớp học vào database. """
     db.execute(
         text(
             """
-            INSERT INTO LOP (MALOP, TENLOP, TRGLOP, SISO, MAGVCN)
-            VALUES (:class_id, :name, NULL, 0, :homeroom_teacher_id)
+            INSERT INTO LOP (MALOP, TENLOP, TRGLOP, MAGVCN)
+            VALUES (:class_id, :name, NULL, :homeroom_teacher_id)
             """
         ),
         {
@@ -148,19 +140,6 @@ def delete_class_from_repo(db: Session, class_id: str) -> int:
         {"class_id": class_id}
     )
     return result.rowcount
-
-def sync_class_size_from_repo(db: Session, class_id: str) -> None:
-    """ Hàm kiểm tra lớp học trong database. """
-    db.execute(
-        text(
-            """
-            UPDATE LOP
-            SET SISO = (SELECT COUNT(*) FROM HOCVIEN WHERE MALOP = :class_id)
-            WHERE MALOP = :class_id
-            """
-        ),
-        {"class_id": class_id}
-    )
 
 def clear_class_leader_from_repo(db: Session, student_id: str) -> None:
     """ Hàm kiểm tra lớp học trong database. """

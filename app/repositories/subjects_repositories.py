@@ -58,55 +58,13 @@ def department_exists(db: Session, department_id: str) -> bool:
     ).scalar() is not None
 
 
-def subject_has_incompatible_assignments(
-        db: Session,
-        subject_id: str,
-        department_id: str | None
-) -> bool:
-    """ Kiểm tra phân công hiện tại có trái khoa của môn học hay không. """
-    if department_id is None:
-        # NULL cannot satisfy RB23's equality-based department match.
-        result = db.execute(
-            text(
-                """
-                SELECT 1
-                FROM GIANGDAY gd
-                JOIN GIAOVIEN gv ON gv.MAGV = gd.MAGV
-                WHERE gd.MAMH = :subject_id
-                  AND gd.MAGV IS NOT NULL
-                """
-            ),
-            {"subject_id": subject_id}
-        )
-    else:
-        result = db.execute(
-            text(
-                """
-                SELECT 1
-                FROM GIANGDAY gd
-                JOIN GIAOVIEN gv ON gv.MAGV = gd.MAGV
-                WHERE gd.MAMH = :subject_id
-                  AND gd.MAGV IS NOT NULL
-                  AND (gv.MAKHOA IS NULL OR gv.MAKHOA <> :department_id)
-                """
-            ),
-            {
-                "subject_id": subject_id,
-                "department_id": department_id
-            }
-        )
-    return result.scalar() is not None
-
-
 def subject_has_dependencies(db: Session, subject_id: str) -> bool:
     """ Hàm kiểm tra môn học trong database. """
     result = db.execute(
         text(
             """
             SELECT CASE WHEN
-                EXISTS (SELECT 1 FROM DIEUKIEN WHERE MAMH = :id OR MAMH_TRUOC = :id)
-                OR EXISTS (SELECT 1 FROM GIANGDAY WHERE MAMH = :id)
-                OR EXISTS (SELECT 1 FROM KETQUATHI WHERE MAMH = :id)
+                EXISTS (SELECT 1 FROM KETQUATHI WHERE MAMH = :id)
             THEN 1 ELSE 0 END
             """
         ),

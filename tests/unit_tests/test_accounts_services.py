@@ -1,6 +1,7 @@
 from unittest.mock import Mock
 
 import pytest
+from pydantic import ValidationError
 
 from app.core.exceptions import (
     InvalidInputError,
@@ -10,6 +11,15 @@ from app.core.exceptions import (
 from app.repositories import accounts_repositories
 from app.schemas.accounts_schema import AccountCreate, AccountLogin
 from app.services import accounts_services
+
+
+def test_registration_schema_rejects_client_supplied_role():
+    with pytest.raises(ValidationError):
+        AccountCreate(
+            TENDANGNHAP="user1",
+            MATKHAU="password123",
+            VAITRO="Admin"
+        )
 
 
 def test_registration_creates_inactive_giaovu_account(monkeypatch):
@@ -88,6 +98,18 @@ def test_account_status_write_uses_bound_values():
     assert "TENDANGNHAP = :username" in str(statement)
     assert "TRANGTHAI = :is_active" in str(statement)
     assert params == {"username": "user1", "is_active": False}
+
+
+def test_account_delete_uses_bound_username():
+    db = Mock()
+    db.execute.return_value.rowcount = 1
+
+    affected_rows = accounts_repositories.delete_account(db, "user1")
+
+    statement, params = db.execute.call_args.args
+    assert affected_rows == 1
+    assert "DELETE FROM TAIKHOAN" in str(statement)
+    assert params == {"username": "user1"}
 
 
 def test_active_admin_count_query_uses_bound_role_and_status():
@@ -190,6 +212,55 @@ def test_admin_can_be_deactivated_when_another_active_admin_exists(monkeypatch):
     accounts_services.deactivate_account(db, "admin1")
 
     update.assert_called_once_with(db, "admin1", False)
+    db.commit.assert_called_once()
+
+
+def test_last_active_admin_cannot_be_deleted(monkeypatch):
+    account = Mock()
+    account.has_role.return_value = True
+    account.is_active.return_value = True
+    monkeypatch.setattr(
+        accounts_services,
+        "get_account_by_username",
+        Mock(return_value=account)
+    )
+    monkeypatch.setattr(
+        accounts_services,
+        "count_active_admin_accounts",
+        Mock(return_value=1)
+    )
+    delete = Mock()
+    monkeypatch.setattr(accounts_services, "delete_account_from_repo", delete)
+    db = Mock()
+
+    with pytest.raises(ResourceConflictError, match="last active Admin"):
+        accounts_services.remove_account(db, "admin1")
+
+    delete.assert_not_called()
+    db.commit.assert_not_called()
+
+
+def test_admin_can_be_deleted_when_another_active_admin_exists(monkeypatch):
+    account = Mock()
+    account.has_role.return_value = True
+    account.is_active.return_value = True
+    monkeypatch.setattr(
+        accounts_services,
+        "get_account_by_username",
+        Mock(return_value=account)
+    )
+    monkeypatch.setattr(
+        accounts_services,
+        "count_active_admin_accounts",
+        Mock(return_value=2)
+    )
+    delete = Mock(return_value=1)
+    monkeypatch.setattr(accounts_services, "delete_account_from_repo", delete)
+    db = Mock()
+
+    accounts_services.remove_account(db, "admin1")
+
+    delete.assert_called_once_with(db, "admin1")
     db.commit.assert_called_once()
 
 

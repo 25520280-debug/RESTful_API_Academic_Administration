@@ -100,7 +100,11 @@ def post_teacher(
         ngsinh: date | None = Query(default=None),
         ngvl: date | None = Query(default=None),
         heso: Decimal | None = Query(default=None),
-        mucluong: Decimal | None = Query(default=None, ge=0),
+        mucluong: Decimal | None = Query(
+            default=None,
+            ge=0,
+            description="Lương theo đồng Việt Nam (VND), số nguyên."
+        ),
         makhoa: str | None = Query(default=None, max_length=4),
         *,
         db: Session = Depends(get_db)
@@ -145,7 +149,11 @@ def put_teacher(
         ngsinh: date | None = Query(default=None),
         ngvl: date | None = Query(default=None),
         heso: Decimal | None = Query(default=None),
-        mucluong: Decimal | None = Query(default=None, ge=0),
+        mucluong: Decimal | None = Query(
+            default=None,
+            ge=0,
+            description="Lương theo đồng Việt Nam (VND), số nguyên."
+        ),
         makhoa: str | None = Query(default=None, max_length=4),
         *,
         db: Session = Depends(get_db)

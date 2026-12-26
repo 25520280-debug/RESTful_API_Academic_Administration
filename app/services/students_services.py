@@ -9,8 +9,7 @@ from app.core.exceptions import (
 )
 from app.repositories.classes_repositories import (
     clear_class_leader_from_repo,
-    get_class_from_repo,
-    sync_class_size_from_repo
+    get_class_from_repo
 )
 from app.repositories.students_repositories import (
     get_students_from_repo,
@@ -88,7 +87,6 @@ def create_student(
 
     try :
         create_student_from_repo(db, stud)
-        sync_class_size_from_repo(db, stud.MALOP)
         db.commit()
 
     except Exception :
@@ -126,17 +124,18 @@ def update_student(
         raise ResourceNotFoundError("Class not found !")
 
     try :
+        if current_student["MALOP"] != stud.MALOP:
+            clear_class_leader_from_repo(db, stud.MAHV)
         affected_rows = update_student_from_repo(db, stud)
 
         if affected_rows == 0 :
             raise ResourceNotFoundError("Student not found !")
 
-        sync_class_size_from_repo(db, current_student["MALOP"])
-        sync_class_size_from_repo(db, stud.MALOP)
         db.commit()
     except Exception :
         db.rollback()
         raise
+    return True
 
 def delete_student(
         db : Session,
@@ -156,7 +155,6 @@ def delete_student(
         if affected_rows == 0:
             raise ResourceNotFoundError("Student not found !")
 
-        sync_class_size_from_repo(db, student["MALOP"])
         db.commit()
 
     except Exception :

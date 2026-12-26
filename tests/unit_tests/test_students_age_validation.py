@@ -39,7 +39,6 @@ def test_create_student_accepts_adult(student, monkeypatch):
     monkeypatch.setattr(students_services, "get_class_from_repo", Mock(return_value={}))
     create = Mock()
     monkeypatch.setattr(students_services, "create_student_from_repo", create)
-    monkeypatch.setattr(students_services, "sync_class_size_from_repo", Mock())
     db = Mock()
 
     students_services.create_student(db, student())
@@ -62,7 +61,6 @@ def test_create_student_accepts_on_eighteenth_birthday(student, monkeypatch):
     monkeypatch.setattr(students_services, "get_student_from_repo", Mock(return_value=None))
     monkeypatch.setattr(students_services, "get_class_from_repo", Mock(return_value={}))
     monkeypatch.setattr(students_services, "create_student_from_repo", Mock())
-    monkeypatch.setattr(students_services, "sync_class_size_from_repo", Mock())
     db = Mock()
 
     students_services.create_student(db, student(date(2008, 12, 25)))
@@ -85,7 +83,6 @@ def test_update_student_validates_age_and_updates_adult(student, monkeypatch):
     monkeypatch.setattr(students_services, "get_class_from_repo", Mock(return_value={}))
     update = Mock(return_value=1)
     monkeypatch.setattr(students_services, "update_student_from_repo", update)
-    monkeypatch.setattr(students_services, "sync_class_size_from_repo", Mock())
     db = Mock()
     updated_student = student(date(2008, 12, 25))
 

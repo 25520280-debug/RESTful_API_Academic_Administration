@@ -1,12 +1,15 @@
 from datetime import date
+from decimal import Decimal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from app.schemas.general_schemas import PaginatedResponse
 
 
 class StudentCreate(BaseModel):
 	""" Cấu trúc dữ liệu đầu vào của học viên. """
+
+	model_config = ConfigDict(extra="forbid")
 
 	MAHV	:	str
 	HO	:	str
@@ -25,6 +28,9 @@ class StudentResponse(BaseModel):
 	NGSINH	:	date
 	GIOITINH	:	str
 	MALOP	:	str
+	GHICHU	:	str | None = None
+	DIEMTB	:	Decimal | None = None
+	XEPLOAI	:	str | None = None
 
 
 class StudentListResponse(PaginatedResponse):

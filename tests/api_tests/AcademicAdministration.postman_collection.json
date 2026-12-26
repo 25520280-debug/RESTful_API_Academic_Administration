@@ -1,0 +1,1664 @@
+{
+  "info": {
+    "name": "Academic Administration API",
+    "description": "Run requests with an environment containing disposable test credentials and identifiers. Login stores token plus admin_token/giaovu_token. Mutation tests must target only an isolated test database.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "api_base",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "DIEM",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "MAHV",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "MAMH",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "MATKHAU",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "NGTHI",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "TENDANGNHAP",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "class_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "department_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "gioitinh",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ho",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "hoten",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "keyword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "magv",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "mahv",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "makhoa",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "malop",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "mamh",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "name",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ngsinh",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "student_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "subject_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "teacher_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ten",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tenkhoa",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tenlop",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tenmh",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_username",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "giaovu_username",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "giaovu_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "invalid_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "registration_username",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "registration_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "giaovu_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET /accounts/",
+      "description": "Documented success response schemas: 200: #/components/schemas/AccountListResponse",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/accounts/"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for GET /accounts/', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for GET /accounts/', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.total).to.be.a('number');",
+              "    pm.expect(body.skip).to.be.a('number');",
+              "    pm.expect(body.limit).to.be.a('number');",
+              "    pm.expect(body.accounts).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PATCH /accounts/{username}/activate",
+      "description": "Documented success response schemas: 200: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/accounts/{{username}}/activate"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for PATCH /accounts/{username}/activate', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for PATCH /accounts/{username}/activate', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PATCH /accounts/{username}/deactivate",
+      "description": "Documented success response schemas: 200: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/accounts/{{username}}/deactivate"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for PATCH /accounts/{username}/deactivate', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for PATCH /accounts/{username}/deactivate', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /accounts/{username}",
+      "description": "Documented success response schemas: 200: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/accounts/{{username}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for DELETE /accounts/{username}', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for DELETE /accounts/{username}', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /auth/register",
+      "description": "Documented success response schemas: 201: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "url": "{{api_base}}/auth/register",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "TENDANGNHAP",
+              "value": "{{TENDANGNHAP}}",
+              "type": "text"
+            },
+            {
+              "key": "MATKHAU",
+              "value": "{{MATKHAU}}",
+              "type": "text"
+            }
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201 for POST /auth/register', function () {",
+              "    pm.response.to.have.status(201);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for POST /auth/register', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /auth/login",
+      "description": "Documented success response schemas: 200: #/components/schemas/AccountTokenResponse",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "url": "{{api_base}}/auth/login",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "TENDANGNHAP",
+              "value": "{{TENDANGNHAP}}",
+              "type": "text"
+            },
+            {
+              "key": "MATKHAU",
+              "value": "{{MATKHAU}}",
+              "type": "text"
+            }
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for POST /auth/login', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for POST /auth/login', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('access_token').that.is.a('string').and.not.empty;",
+              "    pm.expect(body.token_type).to.eql('bearer');",
+              "    pm.collectionVariables.set('token', body.access_token);",
+              "    if (pm.variables.get('TENDANGNHAP') === pm.collectionVariables.get('admin_username')) pm.collectionVariables.set('admin_token', body.access_token);",
+              "    if (pm.variables.get('TENDANGNHAP') === pm.collectionVariables.get('giaovu_username')) pm.collectionVariables.set('giaovu_token', body.access_token);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /classes/",
+      "description": "Documented success response schemas: 200: #/components/schemas/ClassListResponse",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/classes/"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for GET /classes/', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for GET /classes/', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.total).to.be.a('number');",
+              "    pm.expect(body.skip).to.be.a('number');",
+              "    pm.expect(body.limit).to.be.a('number');",
+              "    pm.expect(body.classes).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /classes/",
+      "description": "Documented success response schemas: 201: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/classes/?malop={{malop}}&tenlop={{tenlop}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201 for POST /classes/', function () {",
+              "    pm.response.to.have.status(201);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for POST /classes/', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /classes/",
+      "description": "Documented success response schemas: 200: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/classes/?malop={{malop}}&tenlop={{tenlop}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for PUT /classes/', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for PUT /classes/', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /classes/search",
+      "description": "Documented success response schemas: 200: JSON response schema",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/classes/search?keyword={{keyword}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for GET /classes/search', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for GET /classes/search', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /classes/{class_id}",
+      "description": "Documented success response schemas: 200: #/components/schemas/ClassResponse",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/classes/{{class_id}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for GET /classes/{class_id}', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for GET /classes/{class_id}', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('MALOP');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /classes/{class_id}",
+      "description": "Documented success response schemas: 200: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/classes/{{class_id}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for DELETE /classes/{class_id}', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for DELETE /classes/{class_id}', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /departments/",
+      "description": "Documented success response schemas: 200: #/components/schemas/DepartmentListResponse",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/departments/"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for GET /departments/', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for GET /departments/', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.total).to.be.a('number');",
+              "    pm.expect(body.skip).to.be.a('number');",
+              "    pm.expect(body.limit).to.be.a('number');",
+              "    pm.expect(body.departments).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /departments/",
+      "description": "Documented success response schemas: 201: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/departments/?makhoa={{makhoa}}&tenkhoa={{tenkhoa}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201 for POST /departments/', function () {",
+              "    pm.response.to.have.status(201);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for POST /departments/', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /departments/",
+      "description": "Documented success response schemas: 200: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/departments/?makhoa={{makhoa}}&tenkhoa={{tenkhoa}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for PUT /departments/', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for PUT /departments/', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /departments/search",
+      "description": "Documented success response schemas: 200: JSON response schema",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/departments/search?keyword={{keyword}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for GET /departments/search', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for GET /departments/search', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /departments/{department_id}",
+      "description": "Documented success response schemas: 200: #/components/schemas/DepartmentResponse",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/departments/{{department_id}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for GET /departments/{department_id}', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for GET /departments/{department_id}', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('MAKHOA');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /departments/{department_id}",
+      "description": "Documented success response schemas: 200: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/departments/{{department_id}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for DELETE /departments/{department_id}', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for DELETE /departments/{department_id}', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /exam-results/",
+      "description": "Documented success response schemas: 200: #/components/schemas/ExamResultListResponse",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/exam-results/"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for GET /exam-results/', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for GET /exam-results/', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.total).to.be.a('number');",
+              "    pm.expect(body.skip).to.be.a('number');",
+              "    pm.expect(body.limit).to.be.a('number');",
+              "    pm.expect(body.exam_results).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /exam-results/",
+      "description": "Documented success response schemas: 201: #/components/schemas/ExamResultResponse",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/exam-results/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"MAHV\": \"{{MAHV}}\",\n  \"MAMH\": \"{{MAMH}}\",\n  \"NGTHI\": \"{{NGTHI}}\",\n  \"DIEM\": \"{{DIEM}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201 for POST /exam-results/', function () {",
+              "    pm.response.to.have.status(201);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for POST /exam-results/', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.MAHV).to.eql(pm.collectionVariables.get('student_id'));",
+              "    pm.expect(body.MAMH).to.eql(pm.collectionVariables.get('subject_id'));",
+              "    pm.expect(Number(body.DIEM)).to.be.within(0, 10);",
+              "    pm.expect(body).to.have.property('KQUA');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /exam-results/{student_id}/{subject_id}",
+      "description": "Documented success response schemas: 200: #/components/schemas/ExamResultResponse",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/exam-results/{{student_id}}/{{subject_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"NGTHI\": \"{{NGTHI}}\",\n  \"DIEM\": \"{{DIEM}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for PUT /exam-results/{student_id}/{subject_id}', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for PUT /exam-results/{student_id}/{subject_id}', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.MAHV).to.eql(pm.collectionVariables.get('student_id'));",
+              "    pm.expect(body.MAMH).to.eql(pm.collectionVariables.get('subject_id'));",
+              "    pm.expect(Number(body.DIEM)).to.be.within(0, 10);",
+              "    pm.expect(body).to.have.property('KQUA');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /exam-results/{student_id}/{subject_id}",
+      "description": "Documented success response schemas: 200: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/exam-results/{{student_id}}/{{subject_id}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for DELETE /exam-results/{student_id}/{subject_id}', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for DELETE /exam-results/{student_id}/{subject_id}', function () {",
+              "    const body = pm.response.json();",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /exam-results/{student_id}/{subject_id}",
+      "description": "Documented success response schemas: 200: #/components/schemas/ExamResultResponse",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/exam-results/{{student_id}}/{{subject_id}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for GET /exam-results/{student_id}/{subject_id}', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for GET /exam-results/{student_id}/{subject_id}', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('MAHV');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /students/",
+      "description": "Documented success response schemas: 200: #/components/schemas/StudentListResponse",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/students/"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for GET /students/', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for GET /students/', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.total).to.be.a('number');",
+              "    pm.expect(body.skip).to.be.a('number');",
+              "    pm.expect(body.limit).to.be.a('number');",
+              "    pm.expect(body.students).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /students/",
+      "description": "Documented success response schemas: 201: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/students/?mahv={{mahv}}&ho={{ho}}&ten={{ten}}&ngsinh={{ngsinh}}&gioitinh={{gioitinh}}&malop={{malop}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201 for POST /students/', function () {",
+              "    pm.response.to.have.status(201);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for POST /students/', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /students/",
+      "description": "Documented success response schemas: 200: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/students/?mahv={{mahv}}&ho={{ho}}&ten={{ten}}&ngsinh={{ngsinh}}&gioitinh={{gioitinh}}&malop={{malop}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for PUT /students/', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for PUT /students/', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /students/search",
+      "description": "Documented success response schemas: 200: JSON response schema",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/students/search?name={{name}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for GET /students/search', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for GET /students/search', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /students/{student_id}",
+      "description": "Documented success response schemas: 200: #/components/schemas/StudentResponse",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/students/{{student_id}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for GET /students/{student_id}', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for GET /students/{student_id}', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('MAHV');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /students/{student_id}",
+      "description": "Documented success response schemas: 200: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/students/{{student_id}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for DELETE /students/{student_id}', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for DELETE /students/{student_id}', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /subjects/",
+      "description": "Documented success response schemas: 200: #/components/schemas/SubjectListResponse",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/subjects/"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for GET /subjects/', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for GET /subjects/', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.total).to.be.a('number');",
+              "    pm.expect(body.skip).to.be.a('number');",
+              "    pm.expect(body.limit).to.be.a('number');",
+              "    pm.expect(body.subjects).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /subjects/",
+      "description": "Documented success response schemas: 201: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/subjects/?mamh={{mamh}}&tenmh={{tenmh}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201 for POST /subjects/', function () {",
+              "    pm.response.to.have.status(201);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for POST /subjects/', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /subjects/",
+      "description": "Documented success response schemas: 200: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/subjects/?mamh={{mamh}}&tenmh={{tenmh}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for PUT /subjects/', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for PUT /subjects/', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /subjects/search",
+      "description": "Documented success response schemas: 200: JSON response schema",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/subjects/search?keyword={{keyword}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for GET /subjects/search', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for GET /subjects/search', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /subjects/{subject_id}",
+      "description": "Documented success response schemas: 200: #/components/schemas/SubjectResponse",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/subjects/{{subject_id}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for GET /subjects/{subject_id}', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for GET /subjects/{subject_id}', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('MAMH');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /subjects/{subject_id}",
+      "description": "Documented success response schemas: 200: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/subjects/{{subject_id}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for DELETE /subjects/{subject_id}', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for DELETE /subjects/{subject_id}', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /teachers/",
+      "description": "Documented success response schemas: 200: #/components/schemas/TeacherListResponse",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/teachers/"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for GET /teachers/', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for GET /teachers/', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.total).to.be.a('number');",
+              "    pm.expect(body.skip).to.be.a('number');",
+              "    pm.expect(body.limit).to.be.a('number');",
+              "    pm.expect(body.teachers).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /teachers/",
+      "description": "Documented success response schemas: 201: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/teachers/?magv={{magv}}&hoten={{hoten}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201 for POST /teachers/', function () {",
+              "    pm.response.to.have.status(201);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for POST /teachers/', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /teachers/",
+      "description": "Documented success response schemas: 200: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/teachers/?magv={{magv}}&hoten={{hoten}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for PUT /teachers/', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for PUT /teachers/', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /teachers/search",
+      "description": "Documented success response schemas: 200: JSON response schema",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/teachers/search?keyword={{keyword}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for GET /teachers/search', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for GET /teachers/search', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /teachers/{teacher_id}",
+      "description": "Documented success response schemas: 200: #/components/schemas/TeacherResponse",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/teachers/{{teacher_id}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for GET /teachers/{teacher_id}', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for GET /teachers/{teacher_id}', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('MAGV');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /teachers/{teacher_id}",
+      "description": "Documented success response schemas: 200: #/components/schemas/MessageResponse",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/teachers/{{teacher_id}}"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 for DELETE /teachers/{teacher_id}', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "pm.test('Response JSON contract for DELETE /teachers/{teacher_id}', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('message').that.is.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -12,7 +12,7 @@ from app.repositories.departments_repositories import (
     create_department_from_repo,
     delete_department_from_repo,
     department_has_dependencies,
-    department_head_is_qualified,
+    department_head_is_valid,
     get_department_from_repo,
     get_departments_from_repo,
     search_departments_from_repo,
@@ -55,7 +55,7 @@ def create_department(db: Session, department: DepartmentCreate) -> None:
         raise DuplicateResourceError("Department already exists !")
     if department.TRGKHOA is not None:
         raise InvalidInputError(
-            "Create the department without a head, then assign a qualified teacher."
+            "Create the department first, then assign its existing teacher as head."
         )
     try:
         create_department_from_repo(db, department)
@@ -72,11 +72,11 @@ def update_department(db: Session, department: DepartmentCreate) -> None:
     """ Hàm cập nhật dữ liệu khoa. """
     if get_department_from_repo(db, department.MAKHOA) is None:
         raise ResourceNotFoundError("Department not found !")
-    if department.TRGKHOA and not department_head_is_qualified(
+    if department.TRGKHOA and not department_head_is_valid(
         db, department.TRGKHOA, department.MAKHOA
     ):
         raise InvalidInputError(
-            "Department head must be a TS/PTS teacher in this department !"
+            "Department head must be an existing teacher in this department !"
         )
     try:
         affected_rows = update_department_from_repo(db, department)

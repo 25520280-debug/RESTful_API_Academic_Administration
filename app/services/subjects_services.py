@@ -16,7 +16,6 @@ from app.repositories.subjects_repositories import (
     get_subjects_from_repo,
     search_subjects_from_repo,
     subject_has_dependencies,
-    subject_has_incompatible_assignments,
     update_subject_from_repo
 )
 from app.schemas.subjects_schemas import SubjectCreate
@@ -52,12 +51,6 @@ def search_subjects(db: Session, keyword: str) -> list[dict]:
 
 def _validate_subject(db: Session, subject: SubjectCreate) -> None:
     """ Hàm kiểm tra dữ liệu môn học. """
-    if (
-        subject.TCLT is not None
-        and subject.TCTH is not None
-        and abs(subject.TCLT - subject.TCTH) > 3
-    ):
-        raise InvalidInputError("Difference between theoretical and practical credits cannot exceed 3 !")
     if subject.MAKHOA and not department_exists(db, subject.MAKHOA):
         raise ResourceNotFoundError("Department not found !")
 
@@ -84,13 +77,6 @@ def update_subject(db: Session, subject: SubjectCreate) -> None:
     if current_subject is None:
         raise ResourceNotFoundError("Subject not found !")
     _validate_subject(db, subject)
-    if (
-        subject.MAKHOA != current_subject["MAKHOA"]
-        and subject_has_incompatible_assignments(db, subject.MAMH, subject.MAKHOA)
-    ):
-        raise ResourceConflictError(
-            "Subject department conflicts with existing teaching assignments !"
-        )
     try:
         affected_rows = update_subject_from_repo(db, subject)
         if affected_rows == 0:

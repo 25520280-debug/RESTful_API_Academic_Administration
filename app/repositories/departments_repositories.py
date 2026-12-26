@@ -50,19 +50,18 @@ def search_departments_from_repo(db: Session, keyword: str) -> list[dict]:
     return [dict(row._mapping) for row in result.fetchall()]
 
 
-def department_head_is_qualified(
+def department_head_is_valid(
         db: Session,
         teacher_id: str,
         department_id: str
 ) -> bool:
-    """ Hàm kiểm tra khoa trong database. """
+    """A department head must be an existing teacher in that department."""
     result = db.execute(
         text(
             """
             SELECT 1 FROM GIAOVIEN
             WHERE MAGV = :teacher_id
               AND MAKHOA = :department_id
-              AND HOCVI IN (N'TS', N'PTS')
             """
         ),
         {"teacher_id": teacher_id, "department_id": department_id}

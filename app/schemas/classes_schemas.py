@@ -1,10 +1,12 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.general_schemas import PaginatedResponse
 
 
 class ClassCreate(BaseModel):
 	""" Cấu trúc dữ liệu đầu vào của Class. """
+
+	model_config = ConfigDict(extra="forbid")
 
 	MALOP	:	str			=	Field(min_length=3, max_length=3)
 	TENLOP	:	str			=	Field(min_length=1, max_length=40)

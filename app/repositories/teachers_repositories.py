@@ -94,59 +94,6 @@ def teacher_is_department_head(db: Session, teacher_id: str) -> bool:
     ).scalar() is not None
 
 
-def teacher_has_assignments(db: Session, teacher_id: str) -> bool:
-    """ Hàm kiểm tra giáo viên trong database. """
-    return db.execute(
-        text("SELECT 1 FROM GIANGDAY WHERE MAGV = :id"),
-        {"id": teacher_id}
-    ).scalar() is not None
-
-
-def teacher_has_assignments_outside_department(
-        db: Session,
-        teacher_id: str,
-        department_id: str | None
-) -> bool:
-    """ Hàm kiểm tra giáo viên trong database. """
-    if department_id is None:
-        return teacher_has_assignments(db, teacher_id)
-    return db.execute(
-        text(
-            """
-            SELECT 1
-            FROM GIANGDAY gd
-            JOIN MONHOC mh ON mh.MAMH = gd.MAMH
-            WHERE gd.MAGV = :teacher_id
-              AND (mh.MAKHOA IS NULL OR mh.MAKHOA <> :department_id)
-            """
-        ),
-        {"teacher_id": teacher_id, "department_id": department_id}
-    ).scalar() is not None
-
-
-def teacher_salary_conflicts(db: Session, teacher: TeacherCreate) -> bool:
-    """ Hàm kiểm tra giáo viên trong database. """
-    return db.execute(
-        text(
-            """
-            SELECT 1 FROM GIAOVIEN
-            WHERE MAGV <> :teacher_id
-              AND ((HOCVI = :degree) OR (HOCVI IS NULL AND :degree IS NULL))
-              AND ((HOCHAM = :academic_title) OR (HOCHAM IS NULL AND :academic_title IS NULL))
-              AND ((HESO = :coefficient) OR (HESO IS NULL AND :coefficient IS NULL))
-              AND NOT ((MUCLUONG = :salary) OR (MUCLUONG IS NULL AND :salary IS NULL))
-            """
-        ),
-        {
-            "teacher_id": teacher.MAGV,
-            "degree": teacher.HOCVI,
-            "academic_title": teacher.HOCHAM,
-            "coefficient": teacher.HESO,
-            "salary": teacher.MUCLUONG
-        }
-    ).scalar() is not None
-
-
 def create_teacher_from_repo(db: Session, teacher: TeacherCreate) -> None:
     """ Hàm thêm giáo viên vào database. """
     db.execute(

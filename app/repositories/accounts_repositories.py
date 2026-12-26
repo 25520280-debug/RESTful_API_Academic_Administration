@@ -105,6 +105,14 @@ def update_account_status(
     return result.rowcount
 
 
+def delete_account(db: Session, username: str) -> int:
+    result = db.execute(
+        text("DELETE FROM TAIKHOAN WHERE TENDANGNHAP = :username"),
+        {"username": username}
+    )
+    return result.rowcount
+
+
 def admin_account_exists(db: Session) -> bool:
     """Kiểm tra đã có tài khoản Admin hay chưa."""
     return db.execute(

@@ -18,16 +18,14 @@ from app.core.roles import (
 )
 from app.models.accounts import TaiKhoan
 from app.routers import (
+    accounts_routers,
     auth_routers,
     classes_routers,
     departments_routers,
     exam_results_routers,
-    prerequisites_routers,
-    statistics_routers,
     students_routers,
     subjects_routers,
-    teachers_routers,
-    teaching_assignments_routers
+    teachers_routers
 )
 
 
@@ -35,16 +33,14 @@ from app.routers import (
 def client():
     app = FastAPI()
     routers = (
+        (accounts_routers, "/accounts"),
         (auth_routers, "/auth"),
         (classes_routers, "/classes"),
         (departments_routers, "/departments"),
         (exam_results_routers, "/exam-results"),
-        (prerequisites_routers, "/prerequisites"),
-        (statistics_routers, "/statistics"),
         (students_routers, "/students"),
         (subjects_routers, "/subjects"),
-        (teachers_routers, "/teachers"),
-        (teaching_assignments_routers, "/teaching-assignments")
+        (teachers_routers, "/teachers")
     )
     for router_module, prefix in routers:
         app.include_router(router_module.router, prefix=prefix)
@@ -80,7 +76,6 @@ def test_roles_implement_permission_policy():
     assert teaching_staff.has_permission(Permission.READ_BUSINESS_DATA)
     assert teaching_staff.has_permission(Permission.CREATE_BUSINESS_DATA)
     assert teaching_staff.has_permission(Permission.UPDATE_BUSINESS_DATA)
-    assert teaching_staff.has_permission(Permission.VIEW_STATISTICS)
     assert not teaching_staff.has_permission(Permission.DELETE_BUSINESS_DATA)
     assert not teaching_staff.has_permission(Permission.MANAGE_ACCOUNTS)
     assert isinstance(create_role("Admin"), AdminRole)
@@ -258,27 +253,6 @@ def test_giaovu_can_create_and_update_business_data(client, monkeypatch):
     update_student.assert_called_once()
 
 
-def test_giaovu_can_view_statistics(client, monkeypatch):
-    _set_account(monkeypatch, role="GiaoVu")
-    monkeypatch.setattr(
-        "app.routers.statistics_routers.get_overview",
-        lambda db: {
-            "students": 1,
-            "classes": 1,
-            "teachers": 1,
-            "subjects": 1
-        }
-    )
-
-    response = client.get(
-        "/statistics/overview",
-        headers={"Authorization": "Bearer valid"}
-    )
-
-    assert response.status_code == 200
-    assert response.json()["students"] == 1
-
-
 def test_admin_can_delete_and_database_role_change_applies(client, monkeypatch):
     account = _set_account(monkeypatch, role="GiaoVu")
     delete_student = Mock()
@@ -297,17 +271,29 @@ def test_admin_can_delete_and_database_role_change_applies(client, monkeypatch):
     delete_student.assert_called_once()
 
 
-def test_business_and_statistics_routes_require_permissions():
+def test_giaovu_cannot_delete_accounts(client, monkeypatch):
+    _set_account(monkeypatch, role="GiaoVu")
+    delete_account = Mock()
+    monkeypatch.setattr("app.routers.accounts_routers.remove_account", delete_account)
+
+    response = client.delete(
+        "/accounts/user2",
+        headers={"Authorization": "Bearer valid"}
+    )
+
+    assert response.status_code == 403
+    delete_account.assert_not_called()
+
+
+def test_business_routes_require_authentication_dependencies():
     route_modules = (
+        accounts_routers,
         classes_routers,
         departments_routers,
         exam_results_routers,
-        prerequisites_routers,
-        statistics_routers,
         students_routers,
         subjects_routers,
-        teachers_routers,
-        teaching_assignments_routers
+        teachers_routers
     )
 
     for router_module in route_modules:

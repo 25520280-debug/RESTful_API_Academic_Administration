@@ -13,7 +13,8 @@ from app.repositories.accounts_repositories import (
     count_accounts,
     get_accounts,
     update_account_status,
-    count_active_admin_accounts
+    count_active_admin_accounts,
+    delete_account as delete_account_from_repo
 )
 
 from app.schemas.accounts_schema import (
@@ -129,6 +130,25 @@ def activate_account(db: Session, username: str) -> None:
 def deactivate_account(db: Session, username: str) -> None:
     """Vô hiệu hóa tài khoản."""
     _set_account_status(db, username, False)
+
+
+def remove_account(db: Session, username: str) -> None:
+    account = get_account_by_username(db, username)
+    if account is None:
+        raise ResourceNotFoundError("Account not found !")
+    if (
+        account.has_role("Admin")
+        and account.is_active()
+        and count_active_admin_accounts(db) <= 1
+    ):
+        raise ResourceConflictError("Cannot delete the last active Admin account !")
+    try:
+        if delete_account_from_repo(db, username) == 0:
+            raise ResourceNotFoundError("Account not found !")
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
 
 def login_account(db: Session, data: AccountLogin):

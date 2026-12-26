@@ -6,7 +6,7 @@ from app.database import Base
 class TaiKhoan(Base):
     __tablename__ = "TAIKHOAN"
 
-    TENDANGNHAP =   Column(String(50), primary_key=True, index=True)
+    TENDANGNHAP =   Column(String(50), primary_key=True)
     MATKHAU     =   Column(String(255), nullable=False)
     VAITRO      =   Column(String(20), nullable=False)
     TRANGTHAI   =   Column(Boolean, nullable=False, default=True)

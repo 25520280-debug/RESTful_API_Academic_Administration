@@ -4,7 +4,7 @@
    - Chuỗi tiếng Việt có dấu và có tiền tố N.
    - Ngày dùng định dạng ISO (YYYY-MM-DD) cho cột kiểu date.
    - KETQUATHI.KQUA là cột tính toán nên không INSERT.
-   - GHICHU, DIEMTB, XEPLOAI (HOCVIEN) để NULL: sẽ được tính ở câu II.2-II.4.
+   - SISO được tính khi đọc; DIEMTB/XEPLOAI được cập nhật từ điểm mẫu.
    - Thứ tự nạp tránh tham chiếu vòng: KHOA -> GIAOVIEN -> LOP -> HOCVIEN,
      sau đó UPDATE KHOA.TRGKHOA và LOP.TRGLOP.
    ===================================================================== */
@@ -51,10 +51,10 @@ UPDATE KHOA SET TRGKHOA = 'GV02' WHERE MAKHOA = 'HTTT';
 UPDATE KHOA SET TRGKHOA = 'GV03' WHERE MAKHOA = 'CNPM';
 
 /* ---------- LOP (TRGLOP cập nhật sau khi có HOCVIEN) ---------- */
-INSERT INTO LOP (MALOP, TENLOP, SISO, MAGVCN) VALUES
-('K11', N'Lớp 1 khóa 1', 11, 'GV07'),
-('K12', N'Lớp 2 khóa 1', 12, 'GV09'),
-('K13', N'Lớp 3 khóa 1', 12, 'GV14');
+INSERT INTO LOP (MALOP, TENLOP, MAGVCN) VALUES
+('K11', N'Lớp 1 khóa 1', 'GV07'),
+('K12', N'Lớp 2 khóa 1', 'GV09'),
+('K13', N'Lớp 3 khóa 1', 'GV14');
 
 /* ---------- HOCVIEN ---------- */
 INSERT INTO HOCVIEN (MAHV, HO, TEN, NGSINH, GIOITINH, NOISINH, MALOP) VALUES
@@ -115,114 +115,86 @@ INSERT INTO MONHOC (MAMH, TENMH, TCLT, TCTH, MAKHOA) VALUES
 ('LTCFW',     N'Lập trình C for win',                  3, 1, 'CNPM'),
 ('LTHDT',     N'Lập trình hướng đối tượng',            3, 1, 'CNPM');
 
-/* ---------- DIEUKIEN ---------- */
-INSERT INTO DIEUKIEN (MAMH, MAMH_TRUOC) VALUES
-('CSDL',     'CTRR'),
-('CSDL',     'CTDLGT'),
-('CTDLGT',   'THDC'),
-('PTTKTT',   'THDC'),
-('PTTKTT',   'CTDLGT'),
-('DHMT',     'THDC'),
-('LTHDT',    'THDC'),
-('PTTKHTTT', 'CSDL');
+/* ---------- KETQUATHI: one result per student and subject ---------- */
+INSERT INTO KETQUATHI (MAHV, MAMH, NGTHI, DIEM) VALUES
+('K1101', 'CSDL', '2006-07-20', 10.00),
+('K1101', 'CTDLGT', '2006-12-28', 9.00),
+('K1101', 'THDC', '2006-05-20', 9.00),
+('K1101', 'CTRR', '2006-05-13', 9.50),
+('K1102', 'CSDL', '2006-08-10', 4.50),
+('K1102', 'CTDLGT', '2007-01-15', 6.00),
+('K1102', 'THDC', '2006-05-20', 5.00),
+('K1102', 'CTRR', '2006-05-13', 7.00),
+('K1103', 'CSDL', '2006-07-27', 8.25),
+('K1103', 'CTDLGT', '2006-12-28', 7.00),
+('K1103', 'THDC', '2006-05-20', 8.00),
+('K1103', 'CTRR', '2006-05-13', 6.50),
+('K1104', 'CSDL', '2006-07-20', 3.75),
+('K1104', 'CTDLGT', '2006-12-28', 4.00),
+('K1104', 'THDC', '2006-05-20', 4.00),
+('K1104', 'CTRR', '2006-06-30', 4.00),
+('K1201', 'CSDL', '2006-07-20', 6.00),
+('K1201', 'CTDLGT', '2006-12-28', 5.00),
+('K1201', 'THDC', '2006-05-20', 8.50),
+('K1201', 'CTRR', '2006-05-13', 9.00),
+('K1202', 'CSDL', '2006-07-20', 8.00),
+('K1202', 'CTDLGT', '2007-01-05', 5.00),
+('K1202', 'THDC', '2006-05-27', 4.00),
+('K1202', 'CTRR', '2006-06-30', 6.25),
+('K1203', 'CSDL', '2006-07-20', 9.25),
+('K1203', 'CTDLGT', '2006-12-28', 9.50),
+('K1203', 'THDC', '2006-05-20', 10.00),
+('K1203', 'CTRR', '2006-05-13', 10.00),
+('K1204', 'CSDL', '2006-07-20', 8.50),
+('K1204', 'CTDLGT', '2006-12-28', 6.75),
+('K1204', 'THDC', '2006-05-20', 4.00),
+('K1204', 'CTRR', '2006-05-13', 6.00),
+('K1301', 'CSDL', '2006-12-20', 4.25),
+('K1301', 'CTDLGT', '2006-07-25', 8.00),
+('K1301', 'THDC', '2006-05-20', 7.75),
+('K1301', 'CTRR', '2006-05-13', 8.00),
+('K1302', 'CSDL', '2006-12-20', 6.75),
+('K1302', 'CTDLGT', '2006-07-25', 5.00),
+('K1302', 'THDC', '2006-05-20', 8.00),
+('K1302', 'CTRR', '2006-05-13', 8.50),
+('K1303', 'CSDL', '2006-12-20', 4.00),
+('K1303', 'CTDLGT', '2006-08-15', 4.25),
+('K1303', 'THDC', '2006-05-20', 4.50),
+('K1303', 'CTRR', '2006-05-20', 5.00),
+('K1304', 'CSDL', '2006-12-20', 7.75),
+('K1304', 'CTDLGT', '2006-07-25', 9.75),
+('K1304', 'THDC', '2006-05-20', 5.50),
+('K1304', 'CTRR', '2006-05-13', 5.00),
+('K1305', 'CSDL', '2006-12-20', 9.25),
+('K1305', 'CTDLGT', '2006-07-25', 10.00),
+('K1305', 'THDC', '2006-05-20', 8.00),
+('K1305', 'CTRR', '2006-05-13', 10.00);
 
-/* ---------- GIANGDAY ---------- */
-INSERT INTO GIANGDAY (MALOP, MAMH, MAGV, HOCKY, NAM, TUNGAY, DENNGAY) VALUES
-('K11', 'THDC',   'GV07', 1, 2006, '2006-01-02', '2006-05-12'),
-('K12', 'THDC',   'GV06', 1, 2006, '2006-01-02', '2006-05-12'),
-('K13', 'THDC',   'GV15', 1, 2006, '2006-01-02', '2006-05-12'),
-('K11', 'CTRR',   'GV06', 1, 2006, '2006-01-09', '2006-05-12'),
-('K12', 'CTRR',   'GV06', 1, 2006, '2006-01-09', '2006-05-12'),
-('K13', 'CTRR',   'GV08', 1, 2006, '2006-01-09', '2006-05-12'),
-('K11', 'CSDL',   'GV05', 2, 2006, '2006-06-01', '2006-07-15'),
-('K12', 'CSDL',   'GV09', 2, 2006, '2006-06-01', '2006-07-15'),
-('K13', 'CTDLGT', 'GV15', 2, 2006, '2006-06-01', '2006-07-15'),
-('K13', 'CSDL',   'GV05', 3, 2006, '2006-08-01', '2006-12-15'),
-('K13', 'DHMT',   'GV07', 3, 2006, '2006-08-01', '2006-12-15'),
-('K11', 'CTDLGT', 'GV15', 1, 2006, '2006-05-15', '2006-05-31'),
-('K12', 'CTDLGT', 'GV15', 1, 2006, '2006-05-15', '2006-05-31'),
-('K11', 'HDH',    'GV04', 1, 2007, '2007-01-02', '2007-02-18'),
-('K12', 'HDH',    'GV04', 1, 2007, '2007-01-02', '2007-03-20'),
-('K11', 'DHMT',   'GV07', 1, 2007, '2007-02-18', '2007-03-20');
-
-/* ---------- KETQUATHI (KQUA tự tính từ DIEM) ---------- */
-INSERT INTO KETQUATHI (MAHV, MAMH, LANTHI, NGTHI, DIEM) VALUES
-('K1101', 'CSDL',   1, '2006-07-20', 10.00),
-('K1101', 'CTDLGT', 1, '2006-12-28',  9.00),
-('K1101', 'THDC',   1, '2006-05-20',  9.00),
-('K1101', 'CTRR',   1, '2006-05-13',  9.50),
-('K1102', 'CSDL',   1, '2006-07-20',  4.00),
-('K1102', 'CSDL',   2, '2006-07-27',  4.25),
-('K1102', 'CSDL',   3, '2006-08-10',  4.50),
-('K1102', 'CTDLGT', 1, '2006-12-28',  4.50),
-('K1102', 'CTDLGT', 2, '2007-01-05',  4.00),
-('K1102', 'CTDLGT', 3, '2007-01-15',  6.00),
-('K1102', 'THDC',   1, '2006-05-20',  5.00),
-('K1102', 'CTRR',   1, '2006-05-13',  7.00),
-('K1103', 'CSDL',   1, '2006-07-20',  3.50),
-('K1103', 'CSDL',   2, '2006-07-27',  8.25),
-('K1103', 'CTDLGT', 1, '2006-12-28',  7.00),
-('K1103', 'THDC',   1, '2006-05-20',  8.00),
-('K1103', 'CTRR',   1, '2006-05-13',  6.50),
-('K1104', 'CSDL',   1, '2006-07-20',  3.75),
-('K1104', 'CTDLGT', 1, '2006-12-28',  4.00),
-('K1104', 'THDC',   1, '2006-05-20',  4.00),
-('K1104', 'CTRR',   1, '2006-05-13',  4.00),
-('K1104', 'CTRR',   2, '2006-05-20',  3.50),
-('K1104', 'CTRR',   3, '2006-06-30',  4.00),
-('K1201', 'CSDL',   1, '2006-07-20',  6.00),
-('K1201', 'CTDLGT', 1, '2006-12-28',  5.00),
-('K1201', 'THDC',   1, '2006-05-20',  8.50),
-('K1201', 'CTRR',   1, '2006-05-13',  9.00),
-('K1202', 'CSDL',   1, '2006-07-20',  8.00),
-('K1202', 'CTDLGT', 1, '2006-12-28',  4.00),
-('K1202', 'CTDLGT', 2, '2007-01-05',  5.00),
-('K1202', 'THDC',   1, '2006-05-20',  4.00),
-('K1202', 'THDC',   2, '2006-05-27',  4.00),
-('K1202', 'CTRR',   1, '2006-05-13',  3.00),
-('K1202', 'CTRR',   2, '2006-05-20',  4.00),
-('K1202', 'CTRR',   3, '2006-06-30',  6.25),
-('K1203', 'CSDL',   1, '2006-07-20',  9.25),
-('K1203', 'CTDLGT', 1, '2006-12-28',  9.50),
-('K1203', 'THDC',   1, '2006-05-20', 10.00),
-('K1203', 'CTRR',   1, '2006-05-13', 10.00),
-('K1204', 'CSDL',   1, '2006-07-20',  8.50),
-('K1204', 'CTDLGT', 1, '2006-12-28',  6.75),
-('K1204', 'THDC',   1, '2006-05-20',  4.00),
-('K1204', 'CTRR',   1, '2006-05-13',  6.00),
-('K1301', 'CSDL',   1, '2006-12-20',  4.25),
-('K1301', 'CTDLGT', 1, '2006-07-25',  8.00),
-('K1301', 'THDC',   1, '2006-05-20',  7.75),
-('K1301', 'CTRR',   1, '2006-05-13',  8.00),
-('K1302', 'CSDL',   1, '2006-12-20',  6.75),
-('K1302', 'CTDLGT', 1, '2006-07-25',  5.00),
-('K1302', 'THDC',   1, '2006-05-20',  8.00),
-('K1302', 'CTRR',   1, '2006-05-13',  8.50),
-('K1303', 'CSDL',   1, '2006-12-20',  4.00),
-('K1303', 'CTDLGT', 1, '2006-07-25',  4.50),
-('K1303', 'CTDLGT', 2, '2006-08-07',  4.00),
-('K1303', 'CTDLGT', 3, '2006-08-15',  4.25),
-('K1303', 'THDC',   1, '2006-05-20',  4.50),
-('K1303', 'CTRR',   1, '2006-05-13',  3.25),
-('K1303', 'CTRR',   2, '2006-05-20',  5.00),
-('K1304', 'CSDL',   1, '2006-12-20',  7.75),
-('K1304', 'CTDLGT', 1, '2006-07-25',  9.75),
-('K1304', 'THDC',   1, '2006-05-20',  5.50),
-('K1304', 'CTRR',   1, '2006-05-13',  5.00),
-('K1305', 'CSDL',   1, '2006-12-20',  9.25),
-('K1305', 'CTDLGT', 1, '2006-07-25', 10.00),
-('K1305', 'THDC',   1, '2006-05-20',  8.00),
-('K1305', 'CTRR',   1, '2006-05-13', 10.00);
+UPDATE hv
+SET DIEMTB = summary.DIEMTB,
+    XEPLOAI = CASE
+        WHEN summary.DIEMTB >= 9 THEN 'XS'
+        WHEN summary.DIEMTB >= 8 THEN 'G'
+        WHEN summary.DIEMTB >= 6.5 THEN 'K'
+        WHEN summary.DIEMTB >= 5 THEN 'TB'
+        WHEN summary.DIEMTB IS NOT NULL THEN 'Y'
+        ELSE NULL
+    END
+FROM HOCVIEN AS hv
+OUTER APPLY (
+    SELECT CAST(ROUND(AVG(CAST(DIEM AS decimal(10,2))), 2) AS numeric(4,2)) AS DIEMTB
+    FROM KETQUATHI
+    WHERE MAHV = hv.MAHV
+) AS summary;
 
 COMMIT TRANSACTION;
 
 /* Kiểm tra nhanh số dòng: KHOA 5, GIAOVIEN 15, LOP 3, HOCVIEN 35,
-   MONHOC 13, DIEUKIEN 8, GIANGDAY 16, KETQUATHI 66 */
+   MONHOC 13, KETQUATHI 52 */
 SELECT 'KHOA' AS Bang, COUNT(*) AS SoDong FROM KHOA
 UNION ALL SELECT 'GIAOVIEN', COUNT(*) FROM GIAOVIEN
 UNION ALL SELECT 'LOP',      COUNT(*) FROM LOP
 UNION ALL SELECT 'HOCVIEN',  COUNT(*) FROM HOCVIEN
 UNION ALL SELECT 'MONHOC',   COUNT(*) FROM MONHOC
-UNION ALL SELECT 'DIEUKIEN', COUNT(*) FROM DIEUKIEN
-UNION ALL SELECT 'GIANGDAY', COUNT(*) FROM GIANGDAY
-UNION ALL SELECT 'KETQUATHI',COUNT(*) FROM KETQUATHI;
+UNION ALL SELECT 'KETQUATHI',COUNT(*) FROM KETQUATHI
+UNION ALL SELECT 'TAIKHOAN', COUNT(*) FROM TAIKHOAN;

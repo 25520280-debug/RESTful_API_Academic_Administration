@@ -25,7 +25,7 @@ def test_giaovu_cannot_delete_exam_results(monkeypatch):
     monkeypatch.setattr(exam_results_routers, "delete_exam_result", delete)
 
     with TestClient(app) as client:
-        response = client.delete("/exam-results/HV001/MH001/1")
+        response = client.delete("/exam-results/HV001/MH001")
 
     app.dependency_overrides.clear()
     assert response.status_code == 403
